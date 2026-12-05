@@ -23,18 +23,32 @@ export default function FarmerLoginPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] flex flex-col">
+    <div className="min-h-[100dvh] text-[var(--text)] flex flex-col">
       <SampleRibbon />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
         <div className="mb-6 flex items-center justify-between">
           <BrandLogo href="/" />
-          <Link href="/" className="inline-flex items-center gap-1 text-xs text-[var(--muted)] hover:text-[var(--text)]">
+          <Link href="/" className="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--glass)] px-3 py-1.5 text-xs text-[var(--muted)] backdrop-blur-md hover:text-[var(--text)]">
             <ArrowLeft className="h-3.5 w-3.5" />
             Landing
           </Link>
         </div>
 
-        <Card>
+        <Card raised className="rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div className="mb-4 grid grid-cols-2 rounded-full border border-[var(--line)] bg-[var(--surface)] p-1 text-xs font-semibold">
+            <Link
+              href="/farmer/login"
+              className="rounded-full bg-[var(--lime)] py-2 text-center text-[var(--lime-ink)] shadow-sm"
+            >
+              Farmer
+            </Link>
+            <Link
+              href="/trader/login"
+              className="rounded-full py-2 text-center text-[var(--muted)] hover:text-[var(--text)]"
+            >
+              Trader
+            </Link>
+          </div>
           <h1 className="font-display text-2xl font-bold">Farmer Sign In</h1>
           <p className="mt-1 text-xs text-[var(--muted)]">
             Enter your phone number and 4-digit PIN to open Bhav Check.
@@ -47,7 +61,7 @@ export default function FarmerLoginPage() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3.5 font-mono-num text-base text-[var(--text)]"
+                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3.5 font-mono-num text-base text-[var(--text)] backdrop-blur-sm focus:border-[var(--lime)] focus:outline-none"
                 placeholder="98230 12345"
               />
             </div>
@@ -58,13 +72,13 @@ export default function FarmerLoginPage() {
                 maxLength={4}
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3.5 font-mono-num text-base text-[var(--text)]"
+                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3.5 font-mono-num text-base text-[var(--text)] backdrop-blur-sm focus:border-[var(--lime)] focus:outline-none"
                 placeholder="••••"
               />
             </div>
             {error && <p className="text-xs text-[var(--coral)]">{error}</p>}
             <button type="submit" className="btn-primary min-h-[48px] w-full text-base">
-              Continue to Bhav Check
+              Continue
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>

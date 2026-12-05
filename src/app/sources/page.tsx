@@ -30,7 +30,7 @@ const SOURCES = [
 
 export default function SourcesPage() {
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-[100dvh] text-[var(--text)]">
       <SampleRibbon />
       <PublicNavbar />
 
@@ -41,7 +41,7 @@ export default function SourcesPage() {
         </Link>
         <h1 className="font-display text-3xl font-bold">Data & Sources</h1>
         <p className="text-sm text-[var(--muted)]">
-          Missing report ≠ zero arrivals. MandiMind never fabricates or forward-fills missing mandi reports silently.
+          Missing report ≠ zero arrivals. Tarazu never fabricates or forward-fills missing mandi reports silently.
         </p>
 
         <Card>

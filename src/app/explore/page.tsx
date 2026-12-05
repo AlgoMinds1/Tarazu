@@ -12,7 +12,7 @@ import { formatINR } from "@/lib/utils";
 
 export default function ExplorePage() {
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-[100dvh] text-[var(--text)]">
       <SampleRibbon />
       <PublicNavbar />
 

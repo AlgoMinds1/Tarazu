@@ -27,7 +27,7 @@ export function Drawer({ open, onClose, title, subtitle, children, footer }: Dra
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-end bg-black/60 backdrop-blur-sm md:items-stretch"
+      className="fixed inset-0 z-50 flex items-end justify-end bg-[#1F2E24]/25 backdrop-blur-sm md:items-stretch"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -36,8 +36,8 @@ export function Drawer({ open, onClose, title, subtitle, children, footer }: Dra
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "flex max-h-[88dvh] w-full flex-col rounded-t-2xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-2xl",
-          "md:h-full md:max-h-none md:w-[440px] md:rounded-l-2xl md:rounded-tr-none"
+          "flex max-h-[88dvh] w-full flex-col rounded-t-3xl border border-[var(--line-strong)] bg-[var(--glass)] backdrop-blur-2xl shadow-2xl",
+          "md:h-full md:max-h-none md:w-[440px] md:rounded-l-3xl md:rounded-tr-none"
         )}
       >
         <div className="flex items-start justify-between border-b border-[var(--line)] px-5 py-4">

@@ -26,15 +26,16 @@ export function PublicNavbar() {
 
   return (
     <>
-      <header
-        className={cn(
-          "sticky top-0 z-40 w-full border-b transition-all duration-200 backdrop-blur-[14px]",
-          scrolled
-            ? "h-14 border-[var(--line-strong)] bg-[var(--glass)]"
-            : "h-16 border-transparent bg-[var(--glass)]"
-        )}
-      >
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-6">
+      <div className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+        <header
+          className={cn(
+            "mx-auto max-w-[1440px] rounded-full border transition-all duration-200 backdrop-blur-2xl",
+            scrolled
+              ? "h-14 border-[var(--line-strong)] bg-[var(--glass)] shadow-[var(--card-shadow)]"
+              : "h-16 border-[var(--line)] bg-[var(--glass)] shadow-sm"
+          )}
+        >
+          <div className="flex h-full items-center justify-between px-4 sm:px-6">
           <BrandLogo href="/" />
 
           <nav className="hidden items-center gap-8 text-sm font-medium text-[var(--muted)] md:flex">
@@ -48,7 +49,7 @@ export function PublicNavbar() {
               {t.nav.sources}
             </Link>
             <Link href="/explore" className="nav-link-underline hover:text-[var(--text)]">
-              Explore
+              {t.nav.explore}
             </Link>
           </nav>
 
@@ -84,19 +85,18 @@ export function PublicNavbar() {
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            <div className="hidden items-center overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] text-xs font-semibold sm:flex">
+            <div className="hidden items-center gap-2 sm:flex">
               <Link
                 href="/farmer/login"
-                className="flex min-h-[44px] items-center px-4 text-[var(--lime)] hover:bg-[color-mix(in_srgb,var(--lime)_10%,transparent)]"
+                className="flex min-h-[40px] items-center rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--lime)] hover:border-[var(--lime)]"
               >
-                {t.nav.farmerDoor}
+                {t.nav.login}
               </Link>
-              <span className="h-5 w-px bg-[var(--line-strong)]" />
               <Link
-                href="/trader/login"
-                className="flex min-h-[44px] items-center px-4 text-[var(--text)] hover:bg-[var(--surface-raised)]"
+                href="/farmer/signup"
+                className="flex min-h-[40px] items-center rounded-full bg-[var(--lime)] px-4 text-xs font-semibold text-[var(--lime-ink)] shadow-sm hover:brightness-105"
               >
-                {t.nav.traderDoor}
+                {t.nav.signup}
               </Link>
             </div>
 
@@ -104,13 +104,14 @@ export function PublicNavbar() {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] md:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] md:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
           </div>
         </div>
-      </header>
+        </header>
+      </div>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] p-5 md:hidden">

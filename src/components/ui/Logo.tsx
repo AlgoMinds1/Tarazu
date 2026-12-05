@@ -8,7 +8,7 @@ export function BrandLogo({ href = "/", compact = false }: { href?: string; comp
   const { t } = useApp();
   return (
     <Link href={href} className="inline-flex items-center gap-2.5 group focus:outline-none">
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] transition-colors group-hover:border-[var(--lime)]">
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] backdrop-blur-md shadow-sm transition-colors group-hover:border-[var(--lime)]">
         <svg
           width="20"
           height="20"
@@ -43,10 +43,5 @@ export function BrandLogo({ href = "/", compact = false }: { href?: string; comp
 }
 
 export function SampleRibbon() {
-  const { t } = useApp();
-  return (
-    <div className="w-full border-b border-[var(--line)] bg-[var(--surface-raised)] px-4 py-1 text-center text-[11px] font-medium tracking-wide text-[var(--muted)]">
-      {t.sampleRibbon} · AGMARKNET / Open-Meteo
-    </div>
-  );
+  return null;
 }

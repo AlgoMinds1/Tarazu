@@ -1,10 +1,13 @@
 {
-  "brand": "MandiMind",
+  "brand": "Tarazu",
   "sampleRibbon": "Sample data · Phase 1 preview",
   "nav": {
     "product": "Product",
     "trustLedger": "Trust Ledger",
     "sources": "Sources",
+    "explore": "Explore",
+    "login": "Login",
+    "signup": "Sign Up",
     "farmerDoor": "Farmer",
     "traderDoor": "Trader",
     "home": "Bhav Check",
@@ -25,9 +28,10 @@
   "hero": {
     "eyebrow": "AGT35005 · Maharashtra Agri-Market Intelligence",
     "headline": "Know the offer before you sell",
-    "subhead": "Speak the buyer's price. Get a fair take-home verdict, wait-or-sell advice, and the best nearby mandi in Marathi, Hindi, or English.",
+    "subhead": "Honest daily mandi prices and 7-day forecasts for your crop. Speak the buyer's price. Get a fair take-home verdict, wait-or-sell advice, and the best nearby mandi in Marathi, Hindi, or English.",
     "iGrow": "I grow",
     "iTrade": "I trade",
+    "getStarted": "Get Started",
     "tryGuest": "Try Bhav Check"
   },
   "bhavCheck": {
@@ -71,5 +75,51 @@
     "back": "Back",
     "loadMore": "Show more",
     "exportCsv": "Export CSV"
+  },
+  "landing": {
+    "beatBaseline": "Beat naive baseline",
+    "coverage": "Conformal coverage",
+    "langs": "3 langs",
+    "langsSub": "Marathi · Hindi · EN",
+    "howTitle": "How Tarazu helps you decide",
+    "howBadge": "Clear · Honest · Built for Farmers",
+    "step1Tag": "Speak or Type",
+    "step1Title": "Share your buyer offer",
+    "step1Desc": "Sign in and say “40 quintal onion, ₹1,950” in Marathi, Hindi, or English.",
+    "step2Tag": "Fair Take-Home",
+    "step2Title": "See real net earnings",
+    "step2Desc": "We subtract transport, commission, and handling so you see what you actually take home.",
+    "step3Tag": "Sell or Hold",
+    "step3Title": "Act with confidence",
+    "step3Desc": "Know if nearby mandis are flooded or rising over the next 7 days before you load your crop.",
+    "mandisTitle": "Today’s Tracked Mandis",
+    "viewAllMandis": "View all mandis →",
+    "onionModal": "Onion Modal",
+    "sevenDayEst": "7-Day Est.",
+    "footerTitle": "Tarazu · AGT35005 Agri-Market Access",
+    "footerSources": "Sources: AGMARKNET / CEDA (non-commercial, attributed) · Weather data by Open-Meteo.com (CC BY 4.0)",
+    "dataSources": "Data & Sources",
+    "about": "About"
+  },
+  "farmerDash": {
+    "greeting": "Namaste, Farmer!",
+    "subtitle": "See today’s rate or check if a buyer’s offer is fair.",
+    "checkOffer": "Check Buyer Offer",
+    "calcTakeHome": "Calculate Take-Home",
+    "nearbyMandis": "Nearby Mandis",
+    "todayRate": "Today’s Rate",
+    "expected7d": "Expected in 7 Days",
+    "bestNearby": "Best Nearby Mandi",
+    "marketSupply": "Market Supply",
+    "rising": "rising",
+    "softening": "softening",
+    "arrivedToday": "q arrived today",
+    "todayAt": "Today at",
+    "forecast7d": "7d Forecast",
+    "arrivalsToday": "Today Arrivals",
+    "dpiDemand": "DPI (Demand)",
+    "openForecast": "Open Forecast Studio",
+    "outlook14d": "14-Day Price Outlook",
+    "why": "Why?"
   }
 }

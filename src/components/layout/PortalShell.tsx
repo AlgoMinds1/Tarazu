@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  ArrowLeft,
   BarChart3,
   Bell,
   CalendarDays,
@@ -12,6 +13,7 @@ import {
   FileSpreadsheet,
   GitCompare,
   LayoutDashboard,
+  LogOut,
   MapPin,
   Menu,
   Mic,
@@ -20,6 +22,7 @@ import {
   PanelLeftOpen,
   Radar,
   Scale,
+  Search,
   Settings,
   ShieldCheck,
   Sun,
@@ -81,10 +84,11 @@ export function PortalShell({
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   const farmerNav: NavItem[] = [
-    { href: "/farmer", label: t.nav.home, icon: Mic, primaryMobile: true },
+    { href: "/farmer", label: t.nav.dashboard, icon: LayoutDashboard, primaryMobile: true },
+    { href: "/farmer/bhav-check", label: t.nav.home, icon: Mic, primaryMobile: true },
     { href: "/farmer/forecast", label: t.nav.forecast, icon: BarChart3, primaryMobile: true },
     { href: "/farmer/sell", label: t.nav.sell, icon: Scale, primaryMobile: true },
-    { href: "/farmer/radar", label: t.nav.radar, icon: Radar, primaryMobile: true },
+    { href: "/farmer/radar", label: t.nav.radar, icon: Radar },
     { href: "/farmer/compare", label: t.nav.compare, icon: GitCompare },
     { href: "/farmer/weather-festivals", label: t.nav.weather, icon: CalendarDays },
     { href: "/farmer/explorer", label: t.nav.explorer, icon: Compass },
@@ -117,212 +121,233 @@ export function PortalShell({
 
   const roleHome =
     role === "farmer" ? "/farmer" : role === "trader" ? "/trader" : "/admin";
+  const roleInitials = role === "farmer" ? "FM" : role === "trader" ? "TR" : "AD";
+  const roleLabel =
+    role === "farmer" ? "Farmer Account" : role === "trader" ? "Trading Desk" : "Ops Admin";
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[var(--bg)]">
+    <div className="flex min-h-[100dvh] flex-col">
       <SampleRibbon />
 
-      <div className="flex flex-1">
-        {/* 768-1199px: 72px icon rail; 1200px+: 264px sidebar (collapsible via [) */}
-        <aside
-          className={cn(
-            "hidden md:flex flex-col border-r border-[var(--line)] bg-[var(--surface)] transition-all duration-200 sticky top-0 h-[100dvh]",
-            collapsed ? "w-[72px]" : "w-[72px] xl:w-[264px]"
-          )}
-        >
-          <div className="flex h-16 items-center justify-between border-b border-[var(--line)] px-4">
-            <div className="hidden xl:block">
-              <BrandLogo href={roleHome} compact={collapsed} />
+      {/* Top Full-Width Frosted Navbar (Nexora-style) */}
+      <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--glass)] backdrop-blur-2xl">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              aria-label="Back to landing"
+              title="Back to landing"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--lime)] hover:text-[var(--text)]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <BrandLogo href={roleHome} />
+          </div>
+
+          {/* Center Search / Active Mandi Pill */}
+          <label className="hidden md:flex w-full max-w-sm items-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs shadow-sm">
+            <Search className="h-3.5 w-3.5 text-[var(--muted)] shrink-0" />
+            <select
+              aria-label="Active mandi"
+              value={selectedMandiId}
+              onChange={(e) => setSelectedMandiId(e.target.value)}
+              className="w-full bg-transparent font-medium text-[var(--text)] focus:outline-none"
+            >
+              {MANDIS.map((m) => (
+                <option key={m.id} value={m.id} className="bg-[var(--surface-solid)] text-[var(--text)]">
+                  {m.name} ({m.district})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {/* Right Status Pills & Actions */}
+          <div className="flex items-center gap-2">
+            <span className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)] capitalize">
+              <span className="h-2 w-2 rounded-full bg-[var(--lime)]" />
+              {role} · {t.common.dataDate}
+            </span>
+
+            <div className="flex rounded-full border border-[var(--line)] bg-[var(--surface)] p-0.5 text-[11px]">
+              {(["en", "hi", "mr"] as Lang[]).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => setLang(l)}
+                  className={cn(
+                    "rounded-full px-2.5 py-1 font-medium transition-colors",
+                    lang === l
+                      ? "bg-[var(--lime)] text-[var(--lime-ink)]"
+                      : "text-[var(--muted)] hover:text-[var(--text)]"
+                  )}
+                >
+                  {l === "en" ? "EN" : l === "hi" ? "हिं" : "मरा"}
+                </button>
+              ))}
             </div>
-            <div className="xl:hidden">
-              <BrandLogo href={roleHome} compact />
-            </div>
+
             <button
               type="button"
-              onClick={() => setCollapsed((c) => !c)}
-              aria-label="Toggle sidebar ([)"
-              title="Toggle sidebar ([)"
-              className="hidden xl:flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
+              onClick={toggleTheme}
+              aria-label="Toggle Dark / Field theme"
+              title={theme === "dark" ? "Switch to Field Mode" : "Switch to Night Mode"}
+              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--text)]"
             >
-              {collapsed ? (
-                <PanelLeftOpen className="h-4 w-4" />
-              ) : (
-                <PanelLeftClose className="h-4 w-4" />
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setNotifOpen(true)}
+              aria-label="Notifications"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--lime)]"
+            >
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && (
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--lime)]" />
               )}
             </button>
+
+            <Link
+              href="/"
+              aria-label="Exit portal"
+              title="Exit to landing"
+              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--text)]"
+            >
+              <LogOut className="h-4 w-4" />
+            </Link>
+
+            <span className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full bg-[var(--lime)] text-xs font-bold text-[var(--lime-ink)]">
+              {roleInitials}
+            </span>
           </div>
+        </div>
+      </header>
 
-          {!collapsed && (
-            <div className="hidden xl:block border-b border-[var(--line)] p-3 space-y-2">
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--muted)]">
-                <span>{role} portal</span>
-                <Link href="/" className="hover:text-[var(--lime)]">
-                  Public
-                </Link>
-              </div>
-              <label className="flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-2.5 py-2 text-xs">
-                <MapPin className="h-3.5 w-3.5 text-[var(--lime)] shrink-0" />
-                <select
-                  aria-label="Active mandi"
-                  value={selectedMandiId}
-                  onChange={(e) => setSelectedMandiId(e.target.value)}
-                  className="w-full bg-transparent text-[var(--text)] focus:outline-none"
-                >
-                  {MANDIS.map((m) => (
-                    <option key={m.id} value={m.id} className="bg-[var(--surface)]">
-                      {m.name} ({m.district})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
+      {/* Below Top Navbar: Floating Sidebar Card + Main Glass Workspace */}
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-4 p-3 sm:p-5 pb-24 md:pb-5">
+        {/* Left Floating Sidebar Card (Nexora-style) */}
+        <aside
+          className={cn(
+            "hidden md:flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--glass)] backdrop-blur-2xl shadow-[var(--card-shadow)] transition-all duration-200 sticky top-20 h-[calc(100dvh-6.5rem)]",
+            collapsed ? "w-[74px]" : "w-[74px] xl:w-[250px]"
           )}
-
-          <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active =
-                item.href === roleHome
-                  ? pathname === roleHome
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  title={item.label}
-                  className={cn(
-                    "group relative flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                    active
-                      ? "bg-[color-mix(in_srgb,var(--lime)_12%,transparent)] text-[var(--lime)] shadow-[inset_0_0_16px_var(--glow-lime)]"
-                      : "text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)]"
-                  )}
-                >
-                  {active && (
-                    <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--lime)] shadow-[0_0_8px_var(--lime)]" />
-                  )}
-                  <Icon className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-[1px]" />
-                  {!collapsed && (
-                    <span className="hidden xl:inline truncate">{item.label}</span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Bottom data-freshness & toggles */}
-          <div className="border-t border-[var(--line)] p-3 space-y-2.5">
-            {!collapsed && (
-              <div className="hidden xl:flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs">
-                <span className="flex items-center gap-1.5 text-[var(--text)]">
-                  <span className="h-2 w-2 rounded-full bg-[var(--lime)]" />
-                  {t.common.dataDate}
-                </span>
-                <span className="text-[var(--muted)]">Sample</span>
-              </div>
-            )}
-            <div className="flex items-center justify-between gap-2">
+        >
+          <div className="flex flex-col flex-1 overflow-hidden p-2.5">
+            <div className="mb-2 flex items-center justify-between px-2 pt-1">
               {!collapsed && (
-                <div className="hidden xl:flex rounded-lg border border-[var(--line)] bg-[var(--bg)] p-0.5 text-[11px]">
-                  {(["en", "hi", "mr"] as Lang[]).map((l) => (
-                    <button
-                      key={l}
-                      type="button"
-                      onClick={() => setLang(l)}
-                      className={cn(
-                        "rounded-md px-2 py-1 font-medium",
-                        lang === l
-                          ? "bg-[var(--lime)] text-[var(--lime-ink)]"
-                          : "text-[var(--muted)]"
-                      )}
-                    >
-                      {l === "en" ? "EN" : l === "hi" ? "हिं" : "मरा"}
-                    </button>
-                  ))}
-                </div>
+                <span className="hidden xl:inline text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                  Navigation
+                </span>
               )}
               <button
                 type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle Dark / Field theme"
-                title={theme === "dark" ? "Switch to Field Mode" : "Switch to Mandi at Night"}
-                className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--text)]"
+                onClick={() => setCollapsed((c) => !c)}
+                aria-label="Toggle sidebar ([)"
+                title="Toggle sidebar ([)"
+                className="hidden xl:flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)] ml-auto"
               >
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-        </aside>
-
-        {/* Main content column */}
-        <div className="flex flex-1 flex-col min-w-0 pb-20 md:pb-0">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--line)] bg-[var(--glass)] px-4 backdrop-blur-[14px] sm:px-6">
-            <div className="flex items-center gap-3 md:hidden">
-              <BrandLogo href={roleHome} compact />
-              <select
-                aria-label="Active mandi"
-                value={selectedMandiId}
-                onChange={(e) => setSelectedMandiId(e.target.value)}
-                className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text)]"
-              >
-                {MANDIS.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="hidden md:flex items-center gap-2 text-xs text-[var(--muted)]">
-              <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[var(--text)] capitalize">
-                {role} Portal
-              </span>
-              <span>·</span>
-              <span>{t.common.dataDate}</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="flex xl:hidden rounded-lg border border-[var(--line)] bg-[var(--surface)] p-0.5 text-[11px]">
-                {(["en", "hi", "mr"] as Lang[]).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setLang(l)}
-                    className={cn(
-                      "rounded-md px-2 py-1 font-medium",
-                      lang === l
-                        ? "bg-[var(--lime)] text-[var(--lime-ink)]"
-                        : "text-[var(--muted)]"
-                    )}
-                  >
-                    {l === "en" ? "EN" : l === "hi" ? "हिं" : "मरा"}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setNotifOpen(true)}
-                aria-label="Notifications"
-                className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--lime)]"
-              >
-                <Bell className="h-4 w-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[var(--lime)]" />
+                {collapsed ? (
+                  <PanelLeftOpen className="h-4 w-4" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4" />
                 )}
               </button>
             </div>
-          </header>
 
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 sm:py-6">
-            {children}
-          </main>
-        </div>
+            <nav className="flex-1 overflow-y-auto space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  item.href === roleHome
+                    ? pathname === roleHome
+                    : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    title={item.label}
+                    className={cn(
+                      "group flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all",
+                      active
+                        ? "bg-[var(--lime)] text-[var(--lime-ink)] shadow-sm font-semibold"
+                        : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]"
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {!collapsed && (
+                      <span className="hidden xl:inline truncate">{item.label}</span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Bottom User / Mandi Footer in Sidebar */}
+          <div className="border-t border-[var(--line)] p-3 space-y-2">
+            {!collapsed && (
+              <div className="hidden xl:flex items-center gap-2.5 rounded-xl bg-[var(--surface)] p-2.5 border border-[var(--line)]">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--lime)] text-xs font-bold text-[var(--lime-ink)]">
+                  {roleInitials}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-[var(--text)] capitalize">
+                    {roleLabel}
+                  </p>
+                  <p className="truncate text-[11px] text-[var(--muted)] flex items-center gap-1">
+                    <MapPin className="h-3 w-3 text-[var(--lime)]" />
+                    {MANDIS.find((m) => m.id === selectedMandiId)?.name ?? "Lasalgaon"}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {!collapsed && (
+              <div className="hidden xl:grid grid-cols-2 gap-1.5">
+                <Link
+                  href={role === "farmer" ? "/farmer/settings" : roleHome}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] py-2 text-xs font-medium text-[var(--text)] hover:border-[var(--lime)]"
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                  Settings
+                </Link>
+                <Link
+                  href="/"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] py-2 text-xs font-medium text-[var(--text)] hover:border-[var(--coral)]"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Logout
+                </Link>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* Right Main Frosted Glass Container */}
+        <main className="flex-1 min-w-0 rounded-3xl border border-[var(--line)] bg-[var(--glass)] backdrop-blur-xl shadow-[var(--card-shadow)] p-4 sm:p-6">
+          <div className="mb-4 flex items-center gap-2 md:hidden">
+            <select
+              aria-label="Active mandi"
+              value={selectedMandiId}
+              onChange={(e) => setSelectedMandiId(e.target.value)}
+              className="min-h-[40px] w-full rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 text-xs font-medium text-[var(--text)]"
+            >
+              {MANDIS.map((m) => (
+                <option key={m.id} value={m.id} className="bg-[var(--surface-solid)]">
+                  {m.name} ({m.district})
+                </option>
+              ))}
+            </select>
+          </div>
+          {children}
+        </main>
       </div>
 
       {/* Mobile Bottom Tab Bar (<768px) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[var(--line-strong)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[var(--line-strong)] bg-[var(--glass)] backdrop-blur-xl pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {mobileBarItems.map((item) => {
           const Icon = item.icon;
@@ -372,7 +397,7 @@ export function PortalShell({
               key={n.id}
               href={n.href}
               onClick={() => setNotifOpen(false)}
-              className="block rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5 hover:border-[var(--lime)]"
+              className="block rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3.5 hover:border-[var(--lime)]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-[var(--text)]">{n.title}</span>
@@ -395,7 +420,7 @@ export function PortalShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMoreOpen(false)}
-                className="flex min-h-[48px] items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm font-medium text-[var(--text)]"
+                className="flex min-h-[48px] items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--text)]"
               >
                 <Icon className="h-4 w-4 text-[var(--lime)]" />
                 <span>{item.label}</span>
@@ -404,7 +429,7 @@ export function PortalShell({
           })}
           <button type="button" onClick={toggleTheme} className="btn-secondary mt-2 min-h-[48px] w-full">
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            {theme === "dark" ? "Switch to Field Mode (Sunlight)" : "Switch to Mandi at Night"}
+            {theme === "dark" ? "Switch to Field Mode (Sunlight)" : "Switch to Night Mode"}
           </button>
         </div>
       </Drawer>

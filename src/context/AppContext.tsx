@@ -66,15 +66,15 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
-  const [theme, setThemeState] = useState<ThemeMode>("dark");
+  const [theme, setThemeState] = useState<ThemeMode>("field");
   const [selectedMandiId, setSelectedMandiId] = useState<string>("lasalgaon");
   const [selectedCrop, setSelectedCrop] = useState<CropId>("onion");
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
 
   useEffect(() => {
-    const savedTheme = window.localStorage.getItem("mandimind-theme") as ThemeMode | null;
+    const savedTheme = window.localStorage.getItem("mandimind-theme-v2") as ThemeMode | null;
     const savedLang = window.localStorage.getItem("mandimind-lang") as Lang | null;
-    const nextTheme = savedTheme === "field" ? "field" : "dark";
+    const nextTheme = savedTheme === "dark" ? "dark" : "field";
     setThemeState(nextTheme);
     document.documentElement.setAttribute("data-theme", nextTheme);
 
@@ -94,7 +94,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = (next: ThemeMode) => {
     setThemeState(next);
-    window.localStorage.setItem("mandimind-theme", next);
+    window.localStorage.setItem("mandimind-theme-v2", next);
     document.documentElement.setAttribute("data-theme", next);
   };
 

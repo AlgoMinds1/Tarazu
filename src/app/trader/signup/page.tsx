@@ -13,12 +13,12 @@ export default function TraderSignupPage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] flex flex-col">
+    <div className="min-h-[100dvh] text-[var(--text)] flex flex-col">
       <SampleRibbon />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
         <div className="mb-6 flex items-center justify-between">
           <BrandLogo href="/" />
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--glass)] px-3 py-1.5 backdrop-blur-md">
             {[1, 2, 3].map((s) => (
               <span
                 key={s}
@@ -31,7 +31,21 @@ export default function TraderSignupPage() {
           </div>
         </div>
 
-        <Card>
+        <Card raised className="rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div className="mb-4 grid grid-cols-2 rounded-full border border-[var(--line)] bg-[var(--surface)] p-1 text-xs font-semibold">
+            <Link
+              href="/farmer/signup"
+              className="rounded-full py-2 text-center text-[var(--muted)] hover:text-[var(--text)]"
+            >
+              Farmer
+            </Link>
+            <Link
+              href="/trader/signup"
+              className="rounded-full bg-[var(--lime)] py-2 text-center text-[var(--lime-ink)] shadow-sm"
+            >
+              Trader
+            </Link>
+          </div>
           {step === 1 && (
             <div className="space-y-4">
               <h1 className="font-display text-2xl font-bold">Account Details</h1>
