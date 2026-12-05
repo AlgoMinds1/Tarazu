@@ -6,10 +6,10 @@ import {
   ArrowRight,
   Check,
   Edit3,
+  HelpCircle,
   Mic,
   RotateCcw,
   Share2,
-  Sparkles,
   Square,
   Volume2,
   Bookmark,
@@ -144,34 +144,26 @@ export function BhavCheckWidget({
             </select>
           </div>
 
-          {/* 168px Mic with pulsing neon rings */}
+          {/* Tactile Mic Instrument */}
           <div className="relative my-3 flex items-center justify-center">
             <span
               aria-hidden="true"
               className={cn(
-                "animate-mic-ring absolute rounded-full border border-[var(--lime)] opacity-40",
-                compact ? "h-36 w-36" : "h-44 w-44"
+                "absolute rounded-full border border-[var(--line-strong)]",
+                compact ? "h-36 w-36" : "h-48 w-48"
               )}
-            />
-            <span
-              aria-hidden="true"
-              className={cn(
-                "animate-mic-ring absolute rounded-full border border-[var(--lime)] opacity-25",
-                compact ? "h-44 w-44" : "h-52 w-52"
-              )}
-              style={{ animationDelay: "0.9s" }}
             />
             <button
               type="button"
               onClick={startListening}
               aria-label={t.bhavCheck.tapToSpeak}
               className={cn(
-                "relative z-10 flex flex-col items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] shadow-[0_0_40px_var(--glow-lime)] transition-transform hover:scale-[1.03] active:scale-[0.97]",
-                compact ? "h-32 w-32" : "h-[168px] w-[168px]"
+                "relative z-10 flex flex-col items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]",
+                compact ? "h-32 w-32" : "h-[164px] w-[164px]"
               )}
             >
-              <Mic className={compact ? "h-9 w-9" : "h-12 w-12"} />
-              <span className="mt-2 px-3 text-xs font-bold leading-tight">
+              <Mic className={compact ? "h-8 w-8" : "h-11 w-11"} />
+              <span className="mt-2 px-3 text-xs font-semibold tracking-tight leading-tight">
                 {t.bhavCheck.tapToSpeak}
               </span>
             </button>
@@ -397,7 +389,7 @@ export function BhavCheckWidget({
           {/* One-line SHAP reason */}
           <div className="flex items-start justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs">
             <div className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--lime)]" />
+              <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--lime)]" />
               <span className="text-[var(--text)]">
                 {SHAP_REASONS[0].explanation[lang]}
               </span>

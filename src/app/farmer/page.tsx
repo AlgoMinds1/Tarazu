@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, HelpCircle, TrendingUp } from "lucide-react";
 import { BhavCheckWidget } from "@/components/bhav-check/BhavCheckWidget";
 import { Badge, Card } from "@/components/ui/Card";
 import { FanChart } from "@/components/charts/FanChart";
@@ -101,7 +101,7 @@ export default function FarmerHomePage() {
               href={`/farmer/why/${mandi.id}`}
               className="inline-flex items-center gap-1 text-xs text-[var(--lime)] hover:underline"
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <HelpCircle className="h-3.5 w-3.5" />
               Why?
             </Link>
           </div>
