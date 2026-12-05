@@ -7,7 +7,6 @@ import mr from "@/mock/i18n/mr.json";
 import { CropId } from "@/mock/mandis";
 
 export type Lang = "en" | "hi" | "mr";
-export type ThemeMode = "dark" | "field";
 
 const DICTIONARIES = { en, hi, mr } as const;
 
@@ -23,9 +22,6 @@ export interface NotificationItem {
 interface AppContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
-  theme: ThemeMode;
-  setTheme: (theme: ThemeMode) => void;
-  toggleTheme: () => void;
   selectedMandiId: string;
   setSelectedMandiId: (id: string) => void;
   selectedCrop: CropId;
@@ -66,18 +62,12 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
-  const [theme, setThemeState] = useState<ThemeMode>("dark");
   const [selectedMandiId, setSelectedMandiId] = useState<string>("lasalgaon");
   const [selectedCrop, setSelectedCrop] = useState<CropId>("onion");
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
 
   useEffect(() => {
-    const savedTheme = window.localStorage.getItem("mandimind-theme") as ThemeMode | null;
     const savedLang = window.localStorage.getItem("mandimind-lang") as Lang | null;
-    if (savedTheme === "field" || savedTheme === "dark") {
-      setThemeState(savedTheme);
-      document.documentElement.setAttribute("data-theme", savedTheme);
-    }
     if (savedLang && (savedLang === "en" || savedLang === "hi" || savedLang === "mr")) {
       setLangState(savedLang);
     }
@@ -88,14 +78,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem("mandimind-lang", next);
   };
 
-  const setTheme = (next: ThemeMode) => {
-    setThemeState(next);
-    window.localStorage.setItem("mandimind-theme", next);
-    document.documentElement.setAttribute("data-theme", next);
-  };
-
-  const toggleTheme = () => setTheme(theme === "dark" ? "field" : "dark");
-
   const markAllRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
   };
@@ -105,9 +87,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       value={{
         lang,
         setLang,
-        theme,
-        setTheme,
-        toggleTheme,
         selectedMandiId,
         setSelectedMandiId,
         selectedCrop,
