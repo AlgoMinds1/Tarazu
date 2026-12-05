@@ -52,6 +52,9 @@ export function BhavCheckWidget({
   const [state, setState] = useState<BhavState>("idle");
   const [quantityQ, setQuantityQ] = useState<number>(40);
   const [offerRs, setOfferRs] = useState<number>(1950);
+  const [quantityText, setQuantityText] = useState<string>("40");
+  const [offerText, setOfferText] = useState<string>("1950");
+  const [typedSentence, setTypedSentence] = useState<string>("");
   const [salePoint, setSalePoint] = useState<"farm" | "mandi">("farm");
   const [editing, setEditing] = useState<boolean>(false);
   const [transcript, setTranscript] = useState<string>("");
@@ -66,8 +69,14 @@ export function BhavCheckWidget({
     const parsed = parseBhavUtterance(text);
     if (parsed.crop) setSelectedCrop(parsed.crop);
     if (parsed.mandiId) setSelectedMandiId(parsed.mandiId);
-    if (parsed.quantityQ) setQuantityQ(parsed.quantityQ);
-    if (parsed.offerInrPerQ) setOfferRs(parsed.offerInrPerQ);
+    if (parsed.quantityQ) {
+      setQuantityQ(parsed.quantityQ);
+      setQuantityText(String(parsed.quantityQ));
+    }
+    if (parsed.offerInrPerQ) {
+      setOfferRs(parsed.offerInrPerQ);
+      setOfferText(String(parsed.offerInrPerQ));
+    }
     setSalePoint(parsed.salePoint);
     setState("confirm");
   };
@@ -134,6 +143,13 @@ export function BhavCheckWidget({
   };
 
   const runCheck = async () => {
+    const finalQty = Math.max(1, Number(quantityText) || quantityQ || 1);
+    const finalOffer = Math.max(100, Number(offerText) || offerRs || 100);
+    setQuantityQ(finalQty);
+    setOfferRs(finalOffer);
+    setQuantityText(String(finalQty));
+    setOfferText(String(finalOffer));
+
     setState("thinking");
     setEditing(false);
     setSavedNotice(false);
@@ -141,8 +157,8 @@ export function BhavCheckWidget({
       const res = await postBhavCheck({
         crop: selectedCrop,
         mandi_id: mandi.id,
-        quantity_q: quantityQ,
-        offer_inr_per_q: offerRs,
+        quantity_q: finalQty,
+        offer_inr_per_q: finalOffer,
         sale_point: salePoint,
         lang,
       });
@@ -288,17 +304,44 @@ export function BhavCheckWidget({
             </button>
           </div>
 
+          {editing && (
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={typedSentence}
+                onChange={(e) => setTypedSentence(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && typedSentence.trim()) {
+                    e.preventDefault();
+                    applyParsedTranscript(typedSentence.trim());
+                  }
+                }}
+                placeholder="Type offer e.g. 40 quintal onion, ₹1950"
+                className="min-h-[44px] flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3.5 text-sm text-[var(--text)] focus:border-[var(--lime)] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (typedSentence.trim()) applyParsedTranscript(typedSentence.trim());
+                }}
+                className="btn-secondary !py-2 px-4 text-xs"
+              >
+                Parse
+              </button>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.crop}</span>
               {editing ? (
                 <select
                   value={selectedCrop}
                   onChange={(e) => setSelectedCrop(e.target.value as CropId)}
-                  className="mt-1 min-h-[44px] w-full bg-transparent text-sm font-semibold text-[var(--text)]"
+                  className="mt-1.5 min-h-[42px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface-solid)] px-2.5 text-sm font-semibold text-[var(--text)] focus:border-[var(--lime)] focus:outline-none"
                 >
                   {CROPS.map((c) => (
-                    <option key={c.id} value={c.id} className="bg-[var(--surface)]">
+                    <option key={c.id} value={c.id} className="bg-[var(--surface-solid)] text-[var(--text)]">
                       {c.name[lang]}
                     </option>
                   ))}
@@ -310,14 +353,19 @@ export function BhavCheckWidget({
               )}
             </div>
 
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.quantity}</span>
               {editing ? (
                 <input
                   type="number"
-                  value={quantityQ}
-                  onChange={(e) => setQuantityQ(Math.max(1, Number(e.target.value)))}
-                  className="mt-1 min-h-[44px] w-full bg-transparent font-mono-num text-sm font-semibold text-[var(--text)]"
+                  min={1}
+                  value={quantityText}
+                  onChange={(e) => {
+                    setQuantityText(e.target.value);
+                    const n = Number(e.target.value);
+                    if (n >= 1) setQuantityQ(n);
+                  }}
+                  className="mt-1.5 min-h-[42px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface-solid)] px-2.5 font-mono-num text-sm font-semibold text-[var(--text)] focus:border-[var(--lime)] focus:outline-none"
                 />
               ) : (
                 <p className="mt-1 font-mono-num text-sm font-semibold text-[var(--text)]">
@@ -326,14 +374,19 @@ export function BhavCheckWidget({
               )}
             </div>
 
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.offer}</span>
               {editing ? (
                 <input
                   type="number"
-                  value={offerRs}
-                  onChange={(e) => setOfferRs(Math.max(100, Number(e.target.value)))}
-                  className="mt-1 min-h-[44px] w-full bg-transparent font-mono-num text-sm font-semibold text-[var(--lime)]"
+                  min={100}
+                  value={offerText}
+                  onChange={(e) => {
+                    setOfferText(e.target.value);
+                    const n = Number(e.target.value);
+                    if (n >= 100) setOfferRs(n);
+                  }}
+                  className="mt-1.5 min-h-[42px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface-solid)] px-2.5 font-mono-num text-sm font-semibold text-[var(--lime)] focus:border-[var(--lime)] focus:outline-none"
                 />
               ) : (
                 <p className="mt-1 font-mono-num text-base font-bold text-[var(--lime)]">
@@ -342,7 +395,7 @@ export function BhavCheckWidget({
               )}
             </div>
 
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.where}</span>
               <div className="mt-1.5 flex gap-1.5">
                 {(["farm", "mandi"] as const).map((pt) => (
@@ -492,7 +545,7 @@ export function BhavCheckWidget({
               onClick={() => {
                 if (navigator.share) {
                   navigator.share({
-                    title: "MandiMind Bhav Check",
+                    title: "Tarazu Bhav Check",
                     text: `${cropInfo.name.en}: Offer ${formatINR(offerRs)}/q vs Fair ${formatINR(result.fair_take_home_inr_q)}/q (${result.verdict_label})`,
                   });
                 }

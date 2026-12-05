@@ -10,7 +10,7 @@ export default function FarmerCheckResultPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <Link
-        href="/farmer"
+        href="/farmer/bhav-check"
         className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--lime)]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />

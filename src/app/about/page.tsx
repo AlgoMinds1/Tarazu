@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/Card";
 
 export default function AboutPage() {
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-[100dvh] text-[var(--text)]">
       <SampleRibbon />
       <PublicNavbar />
 
@@ -18,13 +18,13 @@ export default function AboutPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Landing
         </Link>
-        <h1 className="font-display text-3xl font-bold">About MandiMind (AGT35005)</h1>
+        <h1 className="font-display text-3xl font-bold">About Tarazu (AGT35005)</h1>
         <Card className="space-y-3 text-sm text-[var(--muted)] leading-relaxed">
           <p className="text-[var(--text)] font-medium">
             Built for problem statement AGT35005: AI Demand Forecasting for Local Markets.
           </p>
           <p>
-            MandiMind combines price & arrival time-series forecasting, Maharashtra festival & policy calendars, Open-Meteo weather forecasts, and the Demand Pressure Index (DPI) into a 10-second voice-first decision tool.
+            Tarazu combines price & arrival time-series forecasting, Maharashtra festival & policy calendars, Open-Meteo weather forecasts, and the Demand Pressure Index (DPI) into a 10-second voice-first decision tool.
           </p>
           <p>
             Every forecast is benchmarked against naive and seasonal-naive baselines on rolling chronological splits, with SHAP explanations clarifying model drivers—not real-world causation.

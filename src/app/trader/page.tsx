@@ -16,17 +16,25 @@ export default function TraderDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold">Trader Dashboard</h1>
-          <p className="text-xs text-[var(--muted)]">
-            Procurement signals, arrival pressure, and multi-mandi outlook.
-          </p>
+      {/* Main Dashboard Overview Banner */}
+      <Card raised className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="font-display text-2xl font-bold">Welcome, Trading Desk!</h1>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Compare mandi rates, track daily arrivals, and plan procurement across Nashik, Pune & Solapur.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/trader/procurement" className="btn-primary text-xs">
+              Open Procurement Planner
+            </Link>
+            <Link href="/trader/compare" className="btn-secondary text-xs">
+              Compare Mandis
+            </Link>
+          </div>
         </div>
-        <Link href="/trader/procurement" className="btn-primary text-xs">
-          Open Procurement Planner
-        </Link>
-      </div>
+      </Card>
 
       {/* 4 Equal KPI Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

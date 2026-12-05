@@ -48,7 +48,7 @@ export default function TrustLedgerPage() {
   }, [page]);
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-[100dvh] text-[var(--text)]">
       <SampleRibbon />
       <PublicNavbar />
 
