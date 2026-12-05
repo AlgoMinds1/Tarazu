@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/Logo";
 import { Lang, useApp } from "@/context/AppContext";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ const LANG_OPTIONS: { id: Lang; label: string }[] = [
 ];
 
 export function PublicNavbar() {
-  const { lang, setLang, theme, toggleTheme, t } = useApp();
+  const { lang, setLang, t } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -77,15 +77,6 @@ export function PublicNavbar() {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle Field / Dark mode"
-              className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--text)] sm:flex"
-            >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
             <div className="hidden items-center overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] text-xs font-semibold sm:flex">
               <Link
                 href="/farmer/login"
@@ -145,14 +136,6 @@ export function PublicNavbar() {
           </div>
 
           <div className="mt-auto grid grid-cols-1 gap-3">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="btn-secondary w-full"
-            >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              {theme === "dark" ? "Switch to Field Mode (Daylight)" : "Switch to Mandi at Night"}
-            </button>
             <Link
               href="/farmer/login"
               onClick={() => setMobileOpen(false)}

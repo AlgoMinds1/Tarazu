@@ -15,14 +15,12 @@ import {
   MapPin,
   Menu,
   Mic,
-  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Radar,
   Scale,
   Settings,
   ShieldCheck,
-  Sun,
   Truck,
 } from "lucide-react";
 import { BrandLogo, SampleRibbon } from "@/components/ui/Logo";
@@ -51,8 +49,6 @@ export function PortalShell({
   const {
     lang,
     setLang,
-    theme,
-    toggleTheme,
     selectedMandiId,
     setSelectedMandiId,
     t,
@@ -213,35 +209,25 @@ export function PortalShell({
                 <span className="text-[var(--muted)]">Mock</span>
               </div>
             )}
-            <div className="flex items-center justify-between gap-2">
-              {!collapsed && (
-                <div className="flex rounded-lg border border-[var(--line)] bg-[var(--bg)] p-0.5 text-[11px]">
-                  {(["en", "hi", "mr"] as Lang[]).map((l) => (
-                    <button
-                      key={l}
-                      type="button"
-                      onClick={() => setLang(l)}
-                      className={cn(
-                        "rounded-md px-2 py-1 font-medium",
-                        lang === l
-                          ? "bg-[var(--lime)] text-[var(--lime-ink)]"
-                          : "text-[var(--muted)]"
-                      )}
-                    >
-                      {l === "en" ? "EN" : l === "hi" ? "हिं" : "मरा"}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle theme"
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--text)]"
-              >
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
-            </div>
+            {!collapsed && (
+              <div className="flex rounded-lg border border-[var(--line)] bg-[var(--bg)] p-0.5 text-[11px]">
+                {(["en", "hi", "mr"] as Lang[]).map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => setLang(l)}
+                    className={cn(
+                      "flex-1 rounded-md px-2 py-1 font-medium",
+                      lang === l
+                        ? "bg-[var(--lime)] text-[var(--lime-ink)]"
+                        : "text-[var(--muted)]"
+                    )}
+                  >
+                    {l === "en" ? "EN" : l === "hi" ? "हिं" : "मरा"}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </aside>
 
@@ -399,14 +385,6 @@ export function PortalShell({
               </Link>
             );
           })}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="btn-secondary mt-2 w-full"
-          >
-            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            {theme === "dark" ? "Switch to Field Mode" : "Switch to Mandi at Night"}
-          </button>
         </div>
       </Drawer>
     </div>

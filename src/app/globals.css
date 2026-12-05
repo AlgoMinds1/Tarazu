@@ -12,33 +12,11 @@
 @import "@fontsource/noto-sans-devanagari/600.css";
 
 :root {
-  --bg: #070B0A;
-  --surface: #0D1512;
-  --surface-raised: #122019;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --lime: #B6FF3B;
-  --lime-ink: #06100A;
-  --amber: #FFB020;
-  --teal: #19E3C1;
-  --coral: #FF5C5C;
-  --text: #E8F1EC;
-  --muted: #8FA39A;
-  --glass: rgba(13, 21, 18, 0.72);
-  --glow-lime: rgba(182, 255, 59, 0.35);
-  --spotlight: rgba(182, 255, 59, 0.12);
-
-  --font-display: "Space Grotesk", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-body: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-}
-
-[data-theme="field"] {
   --bg: #F7F5EC;
-  --surface: #EFECE0;
-  --surface-raised: #E5E1D1;
-  --line: rgba(14, 26, 20, 0.12);
-  --line-strong: rgba(14, 26, 20, 0.24);
+  --surface: #FFFFFF;
+  --surface-raised: #EFECE0;
+  --line: rgba(14, 26, 20, 0.11);
+  --line-strong: rgba(14, 26, 20, 0.22);
   --lime: #1F7A3A;
   --lime-ink: #F7F5EC;
   --amber: #B36200;
@@ -46,9 +24,13 @@
   --coral: #C92A2A;
   --text: #0E1A14;
   --muted: #4A5D54;
-  --glass: rgba(247, 245, 236, 0.85);
-  --glow-lime: rgba(31, 122, 58, 0.22);
-  --spotlight: rgba(31, 122, 58, 0.08);
+  --glass: rgba(247, 245, 236, 0.88);
+  --glow-lime: rgba(31, 122, 58, 0.18);
+  --spotlight: rgba(31, 122, 58, 0.06);
+
+  --font-display: "Space Grotesk", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 * {
@@ -80,17 +62,19 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature Mandi at Night Card with cursor spotlight */
+/* Signature Agricultural Paper Card with subtle spotlight */
 .card {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 1px 2px rgba(14, 26, 20, 0.04);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card-raised {
-  background: var(--surface-raised);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(14, 26, 20, 0.06);
 }
 
 .card::before {
@@ -111,6 +95,7 @@ body {
 @media (hover: hover) {
   .card:hover {
     border-color: color-mix(in srgb, var(--lime) 35%, transparent);
+    box-shadow: 0 4px 14px rgba(14, 26, 20, 0.06);
   }
   .card:hover::before {
     opacity: 1;
@@ -146,12 +131,12 @@ body {
 @media (hover: hover) {
   .btn-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 0 0 1px var(--lime), 0 0 28px var(--glow-lime);
+    box-shadow: 0 4px 16px var(--glow-lime);
   }
 }
 
 .btn-secondary {
-  background: transparent;
+  background: var(--surface);
   color: var(--text);
   border: 1px solid var(--line-strong);
   border-radius: 12px;
@@ -176,16 +161,15 @@ body {
 
 @media (hover: hover) {
   .btn-secondary:hover {
-    background: color-mix(in srgb, var(--lime) 8%, transparent);
+    background: color-mix(in srgb, var(--lime) 6%, var(--surface));
     border-color: color-mix(in srgb, var(--lime) 45%, transparent);
-    box-shadow: 0 0 12px var(--glow-lime);
   }
 }
 
 .btn-destructive {
-  background: transparent;
+  background: var(--surface);
   color: var(--coral);
-  border: 1px solid color-mix(in srgb, var(--coral) 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--coral) 45%, transparent);
   border-radius: 12px;
   padding: 0.75rem 1.25rem;
   font-weight: 500;
@@ -203,8 +187,7 @@ body {
 
 @media (hover: hover) {
   .btn-destructive:hover {
-    background: color-mix(in srgb, var(--coral) 10%, transparent);
-    box-shadow: 0 0 16px color-mix(in srgb, var(--coral) 30%, transparent);
+    background: color-mix(in srgb, var(--coral) 8%, var(--surface));
   }
 }
 
@@ -234,7 +217,7 @@ body {
 @keyframes pulse-ring {
   0% {
     transform: scale(0.92);
-    opacity: 0.65;
+    opacity: 0.55;
   }
   70% {
     transform: scale(1.18);
@@ -263,9 +246,9 @@ body {
 .skeleton {
   background: linear-gradient(
     90deg,
-    var(--surface) 25%,
-    var(--surface-raised) 50%,
-    var(--surface) 75%
+    var(--surface-raised) 25%,
+    var(--bg) 50%,
+    var(--surface-raised) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite linear;

@@ -4,10 +4,10 @@ import React from "react";
 import Link from "next/link";
 import { ArrowLeft, LogOut } from "lucide-react";
 import { Card } from "@/components/ui/Card";
-import { Lang, ThemeMode, useApp } from "@/context/AppContext";
+import { Lang, useApp } from "@/context/AppContext";
 
 export default function FarmerSettingsPage() {
-  const { lang, setLang, theme, setTheme } = useApp();
+  const { lang, setLang } = useApp();
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -38,29 +38,6 @@ export default function FarmerSettingsPage() {
                 }`}
               >
                 {l.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <label className="text-sm font-semibold">Theme</label>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {([
-              { id: "dark", label: "Mandi at Night (Dark)" },
-              { id: "field", label: "Field Mode (High-Contrast Daylight)" },
-            ] as { id: ThemeMode; label: string }[]).map((th) => (
-              <button
-                key={th.id}
-                type="button"
-                onClick={() => setTheme(th.id)}
-                className={`min-h-[48px] rounded-xl border px-3 text-xs font-medium ${
-                  theme === th.id
-                    ? "border-[var(--lime)] bg-[color-mix(in_srgb,var(--lime)_14%,transparent)] text-[var(--lime)]"
-                    : "border-[var(--line-strong)] bg-[var(--bg)]"
-                }`}
-              >
-                {th.label}
               </button>
             ))}
           </div>
