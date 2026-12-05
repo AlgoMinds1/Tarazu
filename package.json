@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --test tests/phase2.test.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.1.1",
