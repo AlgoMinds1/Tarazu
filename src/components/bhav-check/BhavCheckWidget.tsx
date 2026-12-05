@@ -3,16 +3,20 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
+  Bookmark,
   Check,
+  CheckCircle2,
+  Clock,
   Edit3,
   HelpCircle,
   Mic,
+  OctagonAlert,
   RotateCcw,
   Share2,
   Square,
   Volume2,
-  Bookmark,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { CROPS, CropId, MANDIS, SHAP_REASONS } from "@/mock/mandis";
@@ -43,7 +47,6 @@ export function BhavCheckWidget({
   const mandi = MANDIS.find((m) => m.id === selectedMandiId) ?? MANDIS[0];
   const cropInfo = CROPS.find((c) => c.id === selectedCrop) ?? CROPS[0];
 
-  // Fair take-home calculation (conservative lower bound minus costs)
   const bestMandi = [...MANDIS].sort(
     (a, b) =>
       b.predicted7dLower[selectedCrop] -
@@ -65,15 +68,20 @@ export function BhavCheckWidget({
 
   let verdictTone: "lime" | "amber" | "coral" | "muted" = "lime";
   let verdictTitle = t.bhavCheck.verdictFair;
+  let VerdictIcon = CheckCircle2;
+
   if (mandi.isStale || mandi.reliability === "Baseline Fallback") {
     verdictTone = "muted";
     verdictTitle = t.bhavCheck.verdictGrey;
+    VerdictIcon = Clock;
   } else if (gapPct > 15) {
     verdictTone = "coral";
     verdictTitle = t.bhavCheck.verdictRed;
+    VerdictIcon = OctagonAlert;
   } else if (gapPct > 5) {
     verdictTone = "amber";
     verdictTitle = t.bhavCheck.verdictAmber;
+    VerdictIcon = AlertTriangle;
   }
 
   const startListening = () => {
@@ -97,7 +105,7 @@ export function BhavCheckWidget({
     setEditing(false);
     setTimeout(() => {
       setState("result");
-    }, 650);
+    }, 600);
   };
 
   const playAudio = () => {
@@ -114,14 +122,14 @@ export function BhavCheckWidget({
       {/* State 1: Idle */}
       {state === "idle" && (
         <div className="flex flex-col items-center text-center">
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-5">
+          <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
             {CROPS.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => setSelectedCrop(c.id as CropId)}
                 className={cn(
-                  "min-h-[40px] rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                  "min-h-[48px] rounded-full border px-4 py-2 text-xs font-medium transition-colors",
                   selectedCrop === c.id
                     ? "border-[var(--lime)] bg-[color-mix(in_srgb,var(--lime)_14%,transparent)] text-[var(--lime)]"
                     : "border-[var(--line-strong)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--text)]"
@@ -134,7 +142,7 @@ export function BhavCheckWidget({
               aria-label="Select mandi"
               value={selectedMandiId}
               onChange={(e) => setSelectedMandiId(e.target.value)}
-              className="min-h-[40px] rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text)]"
+              className="min-h-[48px] rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)]"
             >
               {MANDIS.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -144,13 +152,20 @@ export function BhavCheckWidget({
             </select>
           </div>
 
-          {/* Tactile Mic Instrument */}
-          <div className="relative my-3 flex items-center justify-center">
+          {/* 168px Mic with concentric rings */}
+          <div className="relative my-4 flex items-center justify-center">
             <span
               aria-hidden="true"
               className={cn(
                 "absolute rounded-full border border-[var(--line-strong)]",
-                compact ? "h-36 w-36" : "h-48 w-48"
+                compact ? "h-40 w-40" : "h-48 w-48"
+              )}
+            />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute rounded-full border border-[var(--line)]",
+                compact ? "h-48 w-48" : "h-56 w-56"
               )}
             />
             <button
@@ -158,44 +173,51 @@ export function BhavCheckWidget({
               onClick={startListening}
               aria-label={t.bhavCheck.tapToSpeak}
               className={cn(
-                "relative z-10 flex flex-col items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98]",
-                compact ? "h-32 w-32" : "h-[164px] w-[164px]"
+                "relative z-10 flex flex-col items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] shadow-[0_0_32px_var(--glow-lime)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]",
+                compact ? "h-32 w-32" : "h-[168px] w-[168px]"
               )}
             >
               <Mic className={compact ? "h-8 w-8" : "h-11 w-11"} />
-              <span className="mt-2 px-3 text-xs font-semibold tracking-tight leading-tight">
+              <span className="mt-2 px-3 text-xs font-bold leading-tight">
                 {t.bhavCheck.tapToSpeak}
               </span>
             </button>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => {
                 setEditing(true);
                 setState("confirm");
               }}
-              className="btn-secondary text-xs"
+              className="btn-secondary min-h-[48px] text-xs"
             >
-              <Edit3 className="h-3.5 w-3.5" />
+              <Edit3 className="h-4 w-4" />
               {t.bhavCheck.typeInstead}
             </button>
           </div>
         </div>
       )}
 
-      {/* State 2: Listening */}
+      {/* State 2: Listening (concentric rings animate) */}
       {state === "listening" && (
         <div className="flex flex-col items-center py-6 text-center">
-          <button
-            type="button"
-            onClick={() => setState("confirm")}
-            className="flex h-32 w-32 items-center justify-center rounded-full border-2 border-[var(--lime)] bg-[color-mix(in_srgb,var(--lime)_16%,transparent)] text-[var(--lime)] shadow-[0_0_32px_var(--glow-lime)]"
-          >
-            <Square className="h-9 w-9 fill-current" />
-          </button>
-          <p className="mt-4 text-sm font-semibold text-[var(--lime)]">
+          <div className="relative flex items-center justify-center">
+            <span className="animate-mic-ring absolute h-40 w-40 rounded-full border border-[var(--lime)]" />
+            <span
+              className="animate-mic-ring absolute h-48 w-48 rounded-full border border-[var(--lime)]"
+              style={{ animationDelay: "0.7s" }}
+            />
+            <button
+              type="button"
+              onClick={() => setState("confirm")}
+              className="relative z-10 flex h-32 w-32 items-center justify-center rounded-full border-2 border-[var(--lime)] bg-[color-mix(in_srgb,var(--lime)_16%,transparent)] text-[var(--lime)] shadow-[0_0_32px_var(--glow-lime)]"
+            >
+              <Square className="h-9 w-9 fill-current" />
+            </button>
+          </div>
+          <p className="mt-5 text-sm font-semibold text-[var(--lime)]">
             {t.bhavCheck.listening}
           </p>
           <p className="mt-3 max-w-md rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--text)]">
@@ -214,20 +236,20 @@ export function BhavCheckWidget({
             <button
               type="button"
               onClick={() => setEditing((e) => !e)}
-              className="text-xs font-medium text-[var(--lime)] hover:underline"
+              className="min-h-[44px] px-2 text-xs font-semibold text-[var(--lime)] hover:underline"
             >
               {editing ? "Done editing" : t.bhavCheck.editBtn}
             </button>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.crop}</span>
               {editing ? (
                 <select
                   value={selectedCrop}
                   onChange={(e) => setSelectedCrop(e.target.value as CropId)}
-                  className="mt-1 w-full bg-transparent text-sm font-semibold text-[var(--text)]"
+                  className="mt-1 min-h-[44px] w-full bg-transparent text-sm font-semibold text-[var(--text)]"
                 >
                   {CROPS.map((c) => (
                     <option key={c.id} value={c.id} className="bg-[var(--surface)]">
@@ -236,54 +258,54 @@ export function BhavCheckWidget({
                   ))}
                 </select>
               ) : (
-                <p className="mt-0.5 text-sm font-semibold text-[var(--text)]">
+                <p className="mt-1 text-sm font-semibold text-[var(--text)]">
                   {cropInfo.name[lang]}
                 </p>
               )}
             </div>
 
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.quantity}</span>
               {editing ? (
                 <input
                   type="number"
                   value={quantityQ}
                   onChange={(e) => setQuantityQ(Math.max(1, Number(e.target.value)))}
-                  className="mt-1 w-full bg-transparent font-mono-num text-sm font-semibold text-[var(--text)]"
+                  className="mt-1 min-h-[44px] w-full bg-transparent font-mono-num text-sm font-semibold text-[var(--text)]"
                 />
               ) : (
-                <p className="mt-0.5 font-mono-num text-sm font-semibold text-[var(--text)]">
+                <p className="mt-1 font-mono-num text-sm font-semibold text-[var(--text)]">
                   {quantityQ} {t.common.quintal}
                 </p>
               )}
             </div>
 
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.offer}</span>
               {editing ? (
                 <input
                   type="number"
                   value={offerRs}
                   onChange={(e) => setOfferRs(Math.max(100, Number(e.target.value)))}
-                  className="mt-1 w-full bg-transparent font-mono-num text-sm font-semibold text-[var(--lime)]"
+                  className="mt-1 min-h-[44px] w-full bg-transparent font-mono-num text-sm font-semibold text-[var(--lime)]"
                 />
               ) : (
-                <p className="mt-0.5 font-mono-num text-base font-bold text-[var(--lime)]">
+                <p className="mt-1 font-mono-num text-base font-bold text-[var(--lime)]">
                   {formatINR(offerRs)}
                 </p>
               )}
             </div>
 
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.where}</span>
-              <div className="mt-1 flex gap-1.5">
+              <div className="mt-1.5 flex gap-1.5">
                 {(["farm", "mandi"] as const).map((pt) => (
                   <button
                     key={pt}
                     type="button"
                     onClick={() => setSalePoint(pt)}
                     className={cn(
-                      "rounded-lg px-2 py-1 text-xs font-medium",
+                      "min-h-[40px] flex-1 rounded-lg px-2 py-1 text-xs font-medium",
                       salePoint === pt
                         ? "bg-[var(--lime)] text-[var(--lime-ink)]"
                         : "bg-[var(--surface)] text-[var(--muted)]"
@@ -297,14 +319,14 @@ export function BhavCheckWidget({
           </div>
 
           <div className="flex gap-3">
-            <button type="button" onClick={runCheck} className="btn-primary flex-1">
+            <button type="button" onClick={runCheck} className="btn-primary min-h-[48px] flex-1">
               <Check className="h-4 w-4" />
               {t.bhavCheck.correctBtn}
             </button>
             <button
               type="button"
               onClick={() => setState("idle")}
-              className="btn-secondary"
+              className="btn-secondary min-h-[48px]"
               aria-label="Reset"
             >
               <RotateCcw className="h-4 w-4" />
@@ -338,16 +360,19 @@ export function BhavCheckWidget({
             )}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge tone={verdictTone}>{verdictTitle}</Badge>
+              <Badge tone={verdictTone}>
+                <VerdictIcon className="h-3.5 w-3.5" />
+                {verdictTitle}
+              </Badge>
               <span className="text-[11px] text-[var(--muted)]">
                 {mandi.reliability} · {mandi.dataFreshness}
               </span>
             </div>
 
-            <div className="mt-3 flex items-baseline justify-between gap-4">
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-4">
               <div>
                 <p className="text-xs text-[var(--muted)]">Buyer offer vs Fair take-home</p>
-                <p className="font-mono-num text-3xl font-bold text-[var(--text)]">
+                <p className="text-fluid-num font-mono-num font-bold text-[var(--text)]">
                   {gap >= 0 ? `+${formatINR(gap)}` : formatINR(gap)}
                   <span className="text-sm font-normal text-[var(--muted)]">
                     {t.common.perQuintal}
@@ -365,20 +390,20 @@ export function BhavCheckWidget({
 
           {/* 3 Equal Stacked Cards */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.fairTakeHome}</span>
               <p className="mt-1 font-mono-num text-lg font-bold text-[var(--lime)]">
                 {formatINR(fairTakeHome)}
                 <span className="text-xs font-normal text-[var(--muted)]">/q</span>
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.waitAdvice}</span>
               <p className="mt-1 text-sm font-semibold text-[var(--text)]">
                 Wait 5–7 days (+₹210/q)
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.bestMandi}</span>
               <p className="mt-1 text-sm font-semibold text-[var(--text)]">
                 {bestMandi.name} ({bestMandi.distanceKm} km)
@@ -387,9 +412,9 @@ export function BhavCheckWidget({
           </div>
 
           {/* One-line SHAP reason */}
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs">
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-xs">
             <div className="flex items-start gap-2">
-              <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--lime)]" />
+              <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--lime)]" />
               <span className="text-[var(--text)]">
                 {SHAP_REASONS[0].explanation[lang]}
               </span>
@@ -402,10 +427,10 @@ export function BhavCheckWidget({
             </Link>
           </div>
 
-          {/* Action bar */}
+          {/* Action bar (min-h-[48px] touch targets) */}
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={playAudio} className="btn-secondary !px-3 !py-2 text-xs">
-              <Volume2 className="h-3.5 w-3.5" />
+            <button type="button" onClick={playAudio} className="btn-secondary min-h-[48px] !px-3.5 text-xs">
+              <Volume2 className="h-4 w-4" />
               {t.bhavCheck.playAudio}
             </button>
             <button
@@ -418,37 +443,37 @@ export function BhavCheckWidget({
                   });
                 }
               }}
-              className="btn-secondary !px-3 !py-2 text-xs"
+              className="btn-secondary min-h-[48px] !px-3.5 text-xs"
             >
-              <Share2 className="h-3.5 w-3.5" />
+              <Share2 className="h-4 w-4" />
               {t.bhavCheck.shareWhatsApp}
             </button>
             {isGuest ? (
-              <Link href="/farmer/signup" className="btn-secondary !px-3 !py-2 text-xs">
-                <Bookmark className="h-3.5 w-3.5" />
+              <Link href="/farmer/signup" className="btn-secondary min-h-[48px] !px-3.5 text-xs">
+                <Bookmark className="h-4 w-4" />
                 {t.bhavCheck.saveBtn}
               </Link>
             ) : (
               <button
                 type="button"
                 onClick={() => setSavedNotice(true)}
-                className="btn-secondary !px-3 !py-2 text-xs"
+                className="btn-secondary min-h-[48px] !px-3.5 text-xs"
               >
-                <Bookmark className="h-3.5 w-3.5" />
+                <Bookmark className="h-4 w-4" />
                 {savedNotice ? "Saved!" : t.bhavCheck.saveBtn}
               </button>
             )}
             <button
               type="button"
               onClick={() => setState("idle")}
-              className="btn-secondary !px-3 !py-2 text-xs"
+              className="btn-secondary min-h-[48px] !px-3.5 text-xs"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-4 w-4" />
               {t.bhavCheck.newCheck}
             </button>
-            <Link href="/farmer/sell" className="btn-primary ml-auto !px-3.5 !py-2 text-xs">
+            <Link href="/farmer/sell" className="btn-primary ml-auto min-h-[48px] !px-4 text-xs">
               {t.bhavCheck.openPlanner}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

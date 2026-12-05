@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/Logo";
 import { Lang, useApp } from "@/context/AppContext";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ const LANG_OPTIONS: { id: Lang; label: string }[] = [
 ];
 
 export function PublicNavbar() {
-  const { lang, setLang, t } = useApp();
+  const { lang, setLang, theme, toggleTheme, t } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -37,7 +37,6 @@ export function PublicNavbar() {
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-6">
           <BrandLogo href="/" />
 
-          {/* Centre links */}
           <nav className="hidden items-center gap-8 text-sm font-medium text-[var(--muted)] md:flex">
             <Link href="/#how-it-works" className="nav-link-underline hover:text-[var(--text)]">
               {t.nav.product}
@@ -53,7 +52,6 @@ export function PublicNavbar() {
             </Link>
           </nav>
 
-          {/* Right controls */}
           <div className="flex items-center gap-2 sm:gap-3">
             <div
               className="flex items-center rounded-full border border-[var(--line-strong)] bg-[var(--surface)] p-0.5 text-xs"
@@ -66,7 +64,7 @@ export function PublicNavbar() {
                   type="button"
                   onClick={() => setLang(opt.id)}
                   className={cn(
-                    "rounded-full px-2.5 py-1 font-medium transition-colors",
+                    "min-h-[36px] rounded-full px-3 py-1 font-medium transition-colors",
                     lang === opt.id
                       ? "bg-[var(--lime)] text-[var(--lime-ink)]"
                       : "text-[var(--muted)] hover:text-[var(--text)]"
@@ -77,17 +75,26 @@ export function PublicNavbar() {
               ))}
             </div>
 
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle Dark / Field theme"
+              className="hidden h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--text)] sm:flex"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
             <div className="hidden items-center overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] text-xs font-semibold sm:flex">
               <Link
                 href="/farmer/login"
-                className="px-3.5 py-2 text-[var(--lime)] hover:bg-[color-mix(in_srgb,var(--lime)_10%,transparent)]"
+                className="flex min-h-[44px] items-center px-4 text-[var(--lime)] hover:bg-[color-mix(in_srgb,var(--lime)_10%,transparent)]"
               >
                 {t.nav.farmerDoor}
               </Link>
-              <span className="h-4 w-px bg-[var(--line-strong)]" />
+              <span className="h-5 w-px bg-[var(--line-strong)]" />
               <Link
                 href="/trader/login"
-                className="px-3.5 py-2 text-[var(--text)] hover:bg-[var(--surface-raised)]"
+                className="flex min-h-[44px] items-center px-4 text-[var(--text)] hover:bg-[var(--surface-raised)]"
               >
                 {t.nav.traderDoor}
               </Link>
@@ -105,7 +112,6 @@ export function PublicNavbar() {
         </div>
       </header>
 
-      {/* Mobile full-height sheet */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] p-5 md:hidden">
           <div className="flex items-center justify-between">
@@ -121,33 +127,29 @@ export function PublicNavbar() {
           </div>
 
           <div className="mt-8 flex flex-col gap-4 text-lg font-medium">
-            <Link href="/#how-it-works" onClick={() => setMobileOpen(false)} className="py-2 border-b border-[var(--line)]">
+            <Link href="/#how-it-works" onClick={() => setMobileOpen(false)} className="border-b border-[var(--line)] py-2">
               {t.nav.product}
             </Link>
-            <Link href="/trust" onClick={() => setMobileOpen(false)} className="py-2 border-b border-[var(--line)]">
+            <Link href="/trust" onClick={() => setMobileOpen(false)} className="border-b border-[var(--line)] py-2">
               {t.nav.trustLedger}
             </Link>
-            <Link href="/sources" onClick={() => setMobileOpen(false)} className="py-2 border-b border-[var(--line)]">
+            <Link href="/sources" onClick={() => setMobileOpen(false)} className="border-b border-[var(--line)] py-2">
               {t.nav.sources}
             </Link>
-            <Link href="/explore" onClick={() => setMobileOpen(false)} className="py-2 border-b border-[var(--line)]">
+            <Link href="/explore" onClick={() => setMobileOpen(false)} className="border-b border-[var(--line)] py-2">
               Explore Sample
             </Link>
           </div>
 
           <div className="mt-auto grid grid-cols-1 gap-3">
-            <Link
-              href="/farmer/login"
-              onClick={() => setMobileOpen(false)}
-              className="btn-primary w-full py-3.5 text-base"
-            >
+            <button type="button" onClick={toggleTheme} className="btn-secondary min-h-[48px] w-full">
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === "dark" ? "Field Mode (Sunlight)" : "Mandi at Night (Dark)"}
+            </button>
+            <Link href="/farmer/login" onClick={() => setMobileOpen(false)} className="btn-primary min-h-[48px] w-full text-base">
               {t.hero.iGrow} ({t.nav.farmerDoor})
             </Link>
-            <Link
-              href="/trader/login"
-              onClick={() => setMobileOpen(false)}
-              className="btn-secondary w-full py-3.5 text-base"
-            >
+            <Link href="/trader/login" onClick={() => setMobileOpen(false)} className="btn-secondary min-h-[48px] w-full text-base">
               {t.hero.iTrade} ({t.nav.traderDoor})
             </Link>
           </div>

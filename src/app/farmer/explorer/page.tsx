@@ -3,7 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, ChevronRight, Search } from "lucide-react";
 import { Badge, Card } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { Pager } from "@/components/ui/Pagination";
@@ -78,7 +78,8 @@ function ExplorerInner() {
                   <th className="py-3 pr-4">Modal Price</th>
                   <th className="py-3 pr-4">7d Forecast</th>
                   <th className="py-3 pr-4">Arrivals</th>
-                  <th className="py-3">Pressure</th>
+                  <th className="py-3 pr-4">Pressure</th>
+                  <th className="py-3" />
                 </tr>
               </thead>
               <tbody>
@@ -86,17 +87,20 @@ function ExplorerInner() {
                   <tr
                     key={m.id}
                     onClick={() => setDrawerMandi(m)}
-                    className="cursor-pointer border-b border-[var(--line)] hover:bg-[color-mix(in_srgb,var(--lime)_6%,transparent)] last:border-0"
+                    className="table-row-interactive border-b border-[var(--line)] last:border-0"
                   >
-                    <td className="py-3 pr-4 font-medium">{m.name}</td>
+                    <td className="py-3 pl-3 pr-4 font-medium">{m.name}</td>
                     <td className="py-3 pr-4 text-[var(--muted)]">{m.district}</td>
                     <td className="py-3 pr-4 font-mono-num">{formatINR(m.latestModalPrice[selectedCrop])}/q</td>
                     <td className="py-3 pr-4 font-mono-num text-[var(--lime)]">{formatINR(m.predicted7dMedian[selectedCrop])}/q</td>
                     <td className="py-3 pr-4 font-mono-num">{formatIndianNumber(m.arrivalsTodayQ[selectedCrop])} q</td>
-                    <td className="py-3">
+                    <td className="py-3 pr-4">
                       <Badge tone={m.pressureLabel === "Demand Pull" ? "lime" : m.pressureLabel === "Supply Glut" ? "coral" : "muted"}>
                         {m.pressureLabel}
                       </Badge>
+                    </td>
+                    <td className="py-3 text-right">
+                      <ChevronRight className="row-chevron inline h-4 w-4 text-[var(--muted)]" />
                     </td>
                   </tr>
                 ))}

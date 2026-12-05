@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { Badge, Card } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { FanChart } from "@/components/charts/FanChart";
@@ -55,11 +56,11 @@ export default function TraderDashboardPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <h2 className="mb-3 font-display text-base font-semibold">Price Forecast · Lasalgaon</h2>
-          <FanChart data={FORECAST_SERIES_14D} height={240} />
+          <FanChart data={FORECAST_SERIES_14D} compact />
         </Card>
         <Card>
           <h2 className="mb-3 font-display text-base font-semibold">Price Forecast · Solapur (Glut)</h2>
-          <FanChart data={FORECAST_SERIES_14D} height={240} />
+          <FanChart data={FORECAST_SERIES_14D} compact />
         </Card>
       </div>
 
@@ -80,7 +81,8 @@ export default function TraderDashboardPage() {
                 <th className="py-2.5 pr-4">7d Forecast</th>
                 <th className="py-2.5 pr-4">Arrivals</th>
                 <th className="py-2.5 pr-4">DPI</th>
-                <th className="py-2.5">Signal</th>
+                <th className="py-2.5 pr-4">Signal</th>
+                <th className="py-2.5" />
               </tr>
             </thead>
             <tbody>
@@ -88,17 +90,20 @@ export default function TraderDashboardPage() {
                 <tr
                   key={m.id}
                   onClick={() => setDrawerMandi(m)}
-                  className="cursor-pointer border-b border-[var(--line)] hover:bg-[color-mix(in_srgb,var(--lime)_6%,transparent)] last:border-0"
+                  className="table-row-interactive border-b border-[var(--line)] last:border-0"
                 >
-                  <td className="py-2.5 pr-4 font-semibold text-[var(--text)]">{m.name}</td>
+                  <td className="py-2.5 pl-3 pr-4 font-semibold text-[var(--text)]">{m.name}</td>
                   <td className="py-2.5 pr-4 font-mono-num">{formatINR(m.latestModalPrice[selectedCrop])}</td>
                   <td className="py-2.5 pr-4 font-mono-num text-[var(--lime)]">{formatINR(m.predicted7dMedian[selectedCrop])}</td>
                   <td className="py-2.5 pr-4 font-mono-num">{formatIndianNumber(m.arrivalsTodayQ[selectedCrop])} q</td>
                   <td className="py-2.5 pr-4 font-mono-num">{m.dpi[selectedCrop]}</td>
-                  <td className="py-2.5">
+                  <td className="py-2.5 pr-4">
                     <Badge tone={m.pressureLabel === "Supply Glut" ? "lime" : "muted"}>
                       {m.pressureLabel === "Supply Glut" ? "Buy Window" : m.pressureLabel}
                     </Badge>
+                  </td>
+                  <td className="py-2.5 text-right">
+                    <ChevronRight className="row-chevron inline h-4 w-4 text-[var(--muted)]" />
                   </td>
                 </tr>
               ))}

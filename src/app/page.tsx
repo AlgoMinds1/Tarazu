@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { SampleRibbon } from "@/components/ui/Logo";
 import { Badge, Card } from "@/components/ui/Card";
@@ -56,15 +56,33 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* 1. Editorial Hero + Guest Bhav Check */}
-      <section className="border-b border-[var(--line)]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-16">
+      {/* 1. Editorial Hero + Mandi Pulse Map behind Guest Bhav Check */}
+      <section className="relative overflow-hidden border-b border-[var(--line)]">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 520"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+        >
+          <path
+            d="M140 390 Q 420 210 660 280 T 1080 150"
+            fill="none"
+            stroke="var(--line-strong)"
+            strokeWidth="1.25"
+            strokeDasharray="4 6"
+          />
+          <circle cx="660" cy="280" r="6" fill="var(--lime)" />
+          <circle cx="660" cy="280" r="24" stroke="var(--lime)" strokeOpacity="0.25" fill="none" />
+          <circle cx="880" cy="210" r="5" fill="var(--teal)" />
+          <circle cx="1010" cy="175" r="7" fill="var(--amber)" />
+          <circle cx="1010" cy="175" r="26" stroke="var(--amber)" strokeOpacity="0.22" fill="none" />
+        </svg>
+        <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-6 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-16">
           <div className="lg:col-span-6 space-y-6">
             <p className="font-mono-num text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
               AGT35005 · Onion, Tomato & Potato · Nashik · Pune · Solapur
             </p>
 
-            <h1 className="font-display text-4xl font-bold tracking-[-0.03em] text-[var(--text)] sm:text-5xl lg:text-[3.5rem] leading-[1.06]">
+            <h1 className="font-display text-fluid-hero font-bold text-[var(--text)]">
               {t.hero.headline}
             </h1>
 
@@ -292,21 +310,25 @@ export default function LandingPage() {
                   <th className="py-2.5 pr-3">Week</th>
                   <th className="py-2.5 pr-3">Predicted</th>
                   <th className="py-2.5 pr-3">Actual</th>
-                  <th className="py-2.5">Engine</th>
+                  <th className="py-2.5 pr-3">Engine</th>
+                  <th className="py-2.5 text-right" />
                 </tr>
               </thead>
               <tbody>
                 {TRUST_LEDGER_ROWS.slice(0, 4).map((r) => (
-                  <tr key={r.id} className="border-b border-[var(--line)] last:border-0">
-                    <td className="py-2.5 pr-3 font-medium text-[var(--text)]">{r.mandi}</td>
-                    <td className="py-2.5 pr-3 text-[var(--muted)]">{r.weekOf}</td>
-                    <td className="py-2.5 pr-3 font-mono-num">{formatINR(r.predictedMedian)}</td>
-                    <td className="py-2.5 pr-3 font-mono-num">{formatINR(r.actualModal)}</td>
-                    <td className="py-2.5">
+                  <tr key={r.id} className="table-row-interactive border-b border-[var(--line)] last:border-0">
+                    <td className="py-3 pl-3 pr-3 font-medium text-[var(--text)]">{r.mandi}</td>
+                    <td className="py-3 pr-3 text-[var(--muted)]">{r.weekOf}</td>
+                    <td className="py-3 pr-3 font-mono-num">{formatINR(r.predictedMedian)}</td>
+                    <td className="py-3 pr-3 font-mono-num">{formatINR(r.actualModal)}</td>
+                    <td className="py-3 pr-3">
                       <Badge tone={r.beatBaseline ? "lime" : "amber"}>
                         <CheckCircle2 className="h-3 w-3" />
                         {r.status}
                       </Badge>
+                    </td>
+                    <td className="py-3 text-right">
+                      <ChevronRight className="row-chevron inline h-4 w-4 text-[var(--muted)]" />
                     </td>
                   </tr>
                 ))}
