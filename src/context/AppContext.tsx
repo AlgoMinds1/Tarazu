@@ -67,7 +67,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
   const [theme, setThemeState] = useState<ThemeMode>("field");
-  const [selectedMandiId, setSelectedMandiId] = useState<string>("lasalgaon");
+  const [selectedMandiId, setSelectedMandiId] = useState<string>("pune");
   const [selectedCrop, setSelectedCrop] = useState<CropId>("onion");
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
 
