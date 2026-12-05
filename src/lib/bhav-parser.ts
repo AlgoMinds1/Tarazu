@@ -89,10 +89,12 @@ export function parseBhavUtterance(rawText: string): ParsedBhavUtterance {
   else if (/(solapur|सोलापूर|सोलापुर)/i.test(lower)) mandiId = "solapur";
   else if (/(yeola|येवला)/i.test(lower)) mandiId = "yeola";
 
-  // Sale point
-  const salePoint: "farm" | "mandi" = /(mandi|market|मंडी)/i.test(lower) && !/(farm|gate|village|खेत|शेत|बांधावर)/i.test(lower)
-    ? "mandi"
-    : "farm";
+  // Sale point (check mandi/market first so "mandi gate" resolves to mandi)
+  const salePoint: "farm" | "mandi" =
+    /(mandi|market|मंडी)/i.test(lower) &&
+    !/(farm|village|खेत|शेत|बांधावर)/i.test(lower)
+      ? "mandi"
+      : "farm";
 
   // Extract all numeric values
   const nums = Array.from(normalized.matchAll(/\b\d+(\.\d+)?\b/g)).map((m) =>
