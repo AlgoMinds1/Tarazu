@@ -15,12 +15,14 @@ import {
   MapPin,
   Menu,
   Mic,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Radar,
   Scale,
   Settings,
   ShieldCheck,
+  Sun,
   Truck,
 } from "lucide-react";
 import { BrandLogo, SampleRibbon } from "@/components/ui/Logo";
@@ -49,6 +51,8 @@ export function PortalShell({
   const {
     lang,
     setLang,
+    theme,
+    toggleTheme,
     selectedMandiId,
     setSelectedMandiId,
     t,
@@ -119,21 +123,26 @@ export function PortalShell({
       <SampleRibbon />
 
       <div className="flex flex-1">
-        {/* Desktop Sidebar / Tablet Rail */}
+        {/* 768-1199px: 72px icon rail; 1200px+: 264px sidebar (collapsible via [) */}
         <aside
           className={cn(
             "hidden md:flex flex-col border-r border-[var(--line)] bg-[var(--surface)] transition-all duration-200 sticky top-0 h-[100dvh]",
-            collapsed ? "w-[72px]" : "w-[264px]"
+            collapsed ? "w-[72px]" : "w-[72px] xl:w-[264px]"
           )}
         >
           <div className="flex h-16 items-center justify-between border-b border-[var(--line)] px-4">
-            <BrandLogo href={roleHome} compact={collapsed} />
+            <div className="hidden xl:block">
+              <BrandLogo href={roleHome} compact={collapsed} />
+            </div>
+            <div className="xl:hidden">
+              <BrandLogo href={roleHome} compact />
+            </div>
             <button
               type="button"
               onClick={() => setCollapsed((c) => !c)}
               aria-label="Toggle sidebar ([)"
               title="Toggle sidebar ([)"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
+              className="hidden xl:flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--surface-raised)] hover:text-[var(--text)]"
             >
               {collapsed ? (
                 <PanelLeftOpen className="h-4 w-4" />
@@ -144,14 +153,14 @@ export function PortalShell({
           </div>
 
           {!collapsed && (
-            <div className="border-b border-[var(--line)] p-3 space-y-2">
+            <div className="hidden xl:block border-b border-[var(--line)] p-3 space-y-2">
               <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--muted)]">
                 <span>{role} portal</span>
                 <Link href="/" className="hover:text-[var(--lime)]">
                   Public
                 </Link>
               </div>
-              <label className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-2.5 py-2 text-xs">
+              <label className="flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-2.5 py-2 text-xs">
                 <MapPin className="h-3.5 w-3.5 text-[var(--lime)] shrink-0" />
                 <select
                   aria-label="Active mandi"
@@ -180,19 +189,21 @@ export function PortalShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  title={collapsed ? item.label : undefined}
+                  title={item.label}
                   className={cn(
-                    "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                    "group relative flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                     active
-                      ? "bg-[color-mix(in_srgb,var(--lime)_12%,transparent)] text-[var(--lime)]"
+                      ? "bg-[color-mix(in_srgb,var(--lime)_12%,transparent)] text-[var(--lime)] shadow-[inset_0_0_16px_var(--glow-lime)]"
                       : "text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-[var(--text)]"
                   )}
                 >
                   {active && (
-                    <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--lime)]" />
+                    <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-[var(--lime)] shadow-[0_0_8px_var(--lime)]" />
                   )}
-                  <Icon className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  <Icon className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-[1px]" />
+                  {!collapsed && (
+                    <span className="hidden xl:inline truncate">{item.label}</span>
+                  )}
                 </Link>
               );
             })}
@@ -201,39 +212,49 @@ export function PortalShell({
           {/* Bottom data-freshness & toggles */}
           <div className="border-t border-[var(--line)] p-3 space-y-2.5">
             {!collapsed && (
-              <div className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs">
+              <div className="hidden xl:flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs">
                 <span className="flex items-center gap-1.5 text-[var(--text)]">
                   <span className="h-2 w-2 rounded-full bg-[var(--lime)]" />
                   {t.common.dataDate}
                 </span>
-                <span className="text-[var(--muted)]">Mock</span>
+                <span className="text-[var(--muted)]">Sample</span>
               </div>
             )}
-            {!collapsed && (
-              <div className="flex rounded-lg border border-[var(--line)] bg-[var(--bg)] p-0.5 text-[11px]">
-                {(["en", "hi", "mr"] as Lang[]).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setLang(l)}
-                    className={cn(
-                      "flex-1 rounded-md px-2 py-1 font-medium",
-                      lang === l
-                        ? "bg-[var(--lime)] text-[var(--lime-ink)]"
-                        : "text-[var(--muted)]"
-                    )}
-                  >
-                    {l === "en" ? "EN" : l === "hi" ? "हिं" : "मरा"}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="flex items-center justify-between gap-2">
+              {!collapsed && (
+                <div className="hidden xl:flex rounded-lg border border-[var(--line)] bg-[var(--bg)] p-0.5 text-[11px]">
+                  {(["en", "hi", "mr"] as Lang[]).map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      onClick={() => setLang(l)}
+                      className={cn(
+                        "rounded-md px-2 py-1 font-medium",
+                        lang === l
+                          ? "bg-[var(--lime)] text-[var(--lime-ink)]"
+                          : "text-[var(--muted)]"
+                      )}
+                    >
+                      {l === "en" ? "EN" : l === "hi" ? "हिं" : "मरा"}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle Dark / Field theme"
+                title={theme === "dark" ? "Switch to Field Mode" : "Switch to Mandi at Night"}
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--text)]"
+              >
+                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
         </aside>
 
         {/* Main content column */}
         <div className="flex flex-1 flex-col min-w-0 pb-20 md:pb-0">
-          {/* Topbar */}
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--line)] bg-[var(--glass)] px-4 backdrop-blur-[14px] sm:px-6">
             <div className="flex items-center gap-3 md:hidden">
               <BrandLogo href={roleHome} compact />
@@ -241,7 +262,7 @@ export function PortalShell({
                 aria-label="Active mandi"
                 value={selectedMandiId}
                 onChange={(e) => setSelectedMandiId(e.target.value)}
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
+                className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text)]"
               >
                 {MANDIS.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -260,7 +281,7 @@ export function PortalShell({
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex md:hidden rounded-lg border border-[var(--line)] bg-[var(--surface)] p-0.5 text-[11px]">
+              <div className="flex xl:hidden rounded-lg border border-[var(--line)] bg-[var(--surface)] p-0.5 text-[11px]">
                 {(["en", "hi", "mr"] as Lang[]).map((l) => (
                   <button
                     key={l}
@@ -298,7 +319,7 @@ export function PortalShell({
         </div>
       </div>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom Tab Bar (<768px) */}
       <nav
         aria-label="Mobile navigation"
         className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[var(--line-strong)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] md:hidden"
@@ -340,7 +361,7 @@ export function PortalShell({
         title="Notifications"
         subtitle="Price alerts, glut warnings, and Trust Ledger updates"
         footer={
-          <button type="button" onClick={markAllRead} className="btn-secondary w-full text-xs">
+          <button type="button" onClick={markAllRead} className="btn-secondary min-h-[44px] w-full text-xs">
             Mark all as read
           </button>
         }
@@ -365,11 +386,7 @@ export function PortalShell({
       </Drawer>
 
       {/* Mobile More Drawer */}
-      <Drawer
-        open={moreOpen}
-        onClose={() => setMoreOpen(false)}
-        title="All Pages"
-      >
+      <Drawer open={moreOpen} onClose={() => setMoreOpen(false)} title="All Pages">
         <div className="grid grid-cols-1 gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -385,6 +402,10 @@ export function PortalShell({
               </Link>
             );
           })}
+          <button type="button" onClick={toggleTheme} className="btn-secondary mt-2 min-h-[48px] w-full">
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {theme === "dark" ? "Switch to Field Mode (Sunlight)" : "Switch to Mandi at Night"}
+          </button>
         </div>
       </Drawer>
     </div>

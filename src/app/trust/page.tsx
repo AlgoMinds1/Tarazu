@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, ShieldCheck } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { SampleRibbon } from "@/components/ui/Logo";
 import { Badge, Card } from "@/components/ui/Card";
@@ -68,7 +68,8 @@ export default function TrustLedgerPage() {
                   <th className="py-3 pr-4">Predicted (Range)</th>
                   <th className="py-3 pr-4">Actual Modal</th>
                   <th className="py-3 pr-4">Error</th>
-                  <th className="py-3">Engine</th>
+                  <th className="py-3 pr-4">Engine</th>
+                  <th className="py-3" />
                 </tr>
               </thead>
               <tbody>
@@ -76,9 +77,9 @@ export default function TrustLedgerPage() {
                   <tr
                     key={row.id}
                     onClick={() => setSelected(row)}
-                    className="cursor-pointer border-b border-[var(--line)] transition-colors hover:bg-[color-mix(in_srgb,var(--lime)_6%,transparent)] last:border-0"
+                    className="table-row-interactive border-b border-[var(--line)] last:border-0"
                   >
-                    <td className="py-3 pr-4 font-medium text-[var(--text)]">{row.mandi}</td>
+                    <td className="py-3 pl-3 pr-4 font-medium text-[var(--text)]">{row.mandi}</td>
                     <td className="py-3 pr-4 text-[var(--muted)]">{row.crop}</td>
                     <td className="py-3 pr-4 text-[var(--muted)]">{row.weekOf}</td>
                     <td className="py-3 pr-4 font-mono-num">
@@ -89,11 +90,14 @@ export default function TrustLedgerPage() {
                     </td>
                     <td className="py-3 pr-4 font-mono-num font-semibold">{formatINR(row.actualModal)}</td>
                     <td className="py-3 pr-4 font-mono-num">{row.errorPct}%</td>
-                    <td className="py-3">
+                    <td className="py-3 pr-4">
                       <Badge tone={row.beatBaseline ? "lime" : "amber"}>
                         <CheckCircle2 className="h-3 w-3" />
                         {row.status}
                       </Badge>
+                    </td>
+                    <td className="py-3 text-right">
+                      <ChevronRight className="row-chevron inline h-4 w-4 text-[var(--muted)]" />
                     </td>
                   </tr>
                 ))}

@@ -106,7 +106,7 @@ export default function ForecastStudioPage() {
             Why this forecast?
           </button>
         </div>
-        <FanChart data={visibleData} showBaseline={showBaseline} height={320} />
+        <FanChart data={visibleData} showBaseline={showBaseline} />
       </Card>
 
       {/* Two equal cards: Arrivals forecast & Reliability badge */}

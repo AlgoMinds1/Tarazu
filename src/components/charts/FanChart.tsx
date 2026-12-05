@@ -2,19 +2,19 @@
 
 import React, { useMemo, useState } from "react";
 import { ForecastPoint } from "@/mock/mandis";
-import { formatINR } from "@/lib/utils";
+import { cn, formatINR } from "@/lib/utils";
 
 interface FanChartProps {
   data: ForecastPoint[];
   showBaseline?: boolean;
-  height?: number;
+  compact?: boolean;
   unit?: string;
 }
 
 export function FanChart({
   data,
   showBaseline = true,
-  height = 280,
+  compact = false,
   unit = "₹/q",
 }: FanChartProps) {
   const [activeIndex, setActiveIndex] = useState<number>(data.length - 1);
@@ -97,12 +97,23 @@ export function FanChart({
       <div className="relative w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
         <svg
           viewBox="0 0 720 240"
-          style={{ height }}
-          className="w-full select-none"
+          className={cn(
+            "w-full select-none",
+            compact ? "h-[220px]" : "h-[240px] md:h-[320px]"
+          )}
           role="img"
           aria-label="Price forecast fan chart"
         >
-          {/* Horizontal grid lines */}
+          <defs>
+            <filter id="limeGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
           {[0.2, 0.5, 0.8].map((frac, idx) => {
             const y = 18 + frac * (240 - 36);
             const labelVal = Math.round(maxVal - frac * (maxVal - minVal));
@@ -129,34 +140,28 @@ export function FanChart({
             );
           })}
 
-          {/* Conformal interval band */}
-          {bandPath && (
-            <path d={bandPath} fill="var(--lime)" fillOpacity="0.11" />
-          )}
+          {bandPath && <path d={bandPath} fill="var(--lime)" fillOpacity="0.12" />}
 
-          {/* Baseline dashed grey */}
           {showBaseline && baselinePath && (
             <path
               d={baselinePath}
               fill="none"
               stroke="var(--muted)"
-              strokeWidth="1.5"
+              strokeWidth="1.75"
               strokeDasharray="5 5"
             />
           )}
 
-          {/* Actual historical values */}
           {actualPath && (
             <path
               d={actualPath}
               fill="none"
               stroke="var(--text)"
-              strokeWidth="2.25"
+              strokeWidth="2.5"
               strokeLinecap="round"
             />
           )}
 
-          {/* Median forecast */}
           {medianPath && (
             <path
               d={medianPath}
@@ -164,10 +169,11 @@ export function FanChart({
               stroke="var(--lime)"
               strokeWidth="2.75"
               strokeLinecap="round"
+              filter="url(#limeGlow)"
             />
           )}
 
-          {/* Active crosshair */}
+          {/* Crosshair & enlarged nearest point */}
           {active && (
             <g>
               <line
@@ -179,19 +185,27 @@ export function FanChart({
                 strokeWidth="1"
               />
               {(active.yMedian ?? active.yActual) !== undefined && (
-                <circle
-                  cx={active.x}
-                  cy={active.yMedian ?? active.yActual}
-                  r="5"
-                  fill="var(--lime)"
-                  stroke="var(--surface)"
-                  strokeWidth="2"
-                />
+                <>
+                  <circle
+                    cx={active.x}
+                    cy={active.yMedian ?? active.yActual}
+                    r="11"
+                    fill="var(--lime)"
+                    fillOpacity="0.2"
+                  />
+                  <circle
+                    cx={active.x}
+                    cy={active.yMedian ?? active.yActual}
+                    r="6"
+                    fill="var(--lime)"
+                    stroke="var(--bg)"
+                    strokeWidth="2"
+                  />
+                </>
               )}
             </g>
           )}
 
-          {/* Hit targets */}
           {coords.map((c, idx) => (
             <rect
               key={c.point.date}
@@ -210,7 +224,7 @@ export function FanChart({
 
       {/* Touch & hover detail strip */}
       {active && (
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2 text-xs">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-raised)] px-4 py-2.5 text-xs">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-semibold text-[var(--text)]">{active.point.date}</span>
             {active.point.actual !== undefined && (
@@ -225,13 +239,13 @@ export function FanChart({
             )}
             {active.point.lower !== undefined && active.point.upper !== undefined && (
               <span className="text-[var(--muted)]">
-                80% Band: <span className="font-mono-num">{formatINR(active.point.lower)}–{formatINR(active.point.upper)}</span>
+                Range: <span className="font-mono-num">{formatINR(active.point.lower)}–{formatINR(active.point.upper)}</span>
               </span>
             )}
           </div>
           {showBaseline && active.point.baseline !== undefined && (
             <span className="text-[var(--muted)]">
-              Naive baseline: <span className="font-mono-num">{formatINR(active.point.baseline)}</span>
+              Baseline: <span className="font-mono-num">{formatINR(active.point.baseline)}</span>
             </span>
           )}
         </div>

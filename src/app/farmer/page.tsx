@@ -105,7 +105,7 @@ export default function FarmerHomePage() {
               Why?
             </Link>
           </div>
-          <FanChart data={FORECAST_SERIES_14D} height={210} />
+          <FanChart data={FORECAST_SERIES_14D} compact />
         </Card>
       </div>
     </div>

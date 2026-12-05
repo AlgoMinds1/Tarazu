@@ -12,25 +12,43 @@
 @import "@fontsource/noto-sans-devanagari/600.css";
 
 :root {
-  --bg: #F6F4EC;
-  --surface: #FFFFFF;
-  --surface-raised: #EDEAE0;
-  --line: rgba(14, 26, 20, 0.10);
-  --line-strong: rgba(14, 26, 20, 0.22);
-  --lime: #1B6B35;
-  --lime-ink: #F7F5EC;
-  --amber: #A65A00;
-  --teal: #0E6E5E;
-  --coral: #B82929;
-  --text: #0F1C15;
-  --muted: #52635B;
-  --glass: rgba(246, 244, 236, 0.90);
-  --glow-lime: rgba(27, 107, 53, 0.14);
-  --spotlight: rgba(27, 107, 53, 0.04);
+  --bg: #070B0A;
+  --surface: #0D1512;
+  --surface-raised: #122019;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --lime: #B6FF3B;
+  --lime-ink: #06100A;
+  --amber: #FFB020;
+  --teal: #19E3C1;
+  --coral: #FF5C5C;
+  --text: #E8F1EC;
+  --muted: #8FA39A;
+  --glass: rgba(13, 21, 18, 0.72);
+  --glow-lime: rgba(182, 255, 59, 0.35);
+  --spotlight: rgba(182, 255, 59, 0.12);
 
   --font-display: "Space Grotesk", "Noto Sans Devanagari", system-ui, sans-serif;
   --font-body: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+[data-theme="field"] {
+  --bg: #F7F5EC;
+  --surface: #FFFFFF;
+  --surface-raised: #EFECE0;
+  --line: rgba(14, 26, 20, 0.12);
+  --line-strong: rgba(14, 26, 20, 0.24);
+  --lime: #1F7A3A;
+  --lime-ink: #F7F5EC;
+  --amber: #9E5200;
+  --teal: #0A6B5C;
+  --coral: #B82323;
+  --text: #0E1A14;
+  --muted: #4A5D54;
+  --glass: rgba(247, 245, 236, 0.88);
+  --glow-lime: rgba(31, 122, 58, 0.22);
+  --spotlight: rgba(31, 122, 58, 0.08);
 }
 
 * {
@@ -41,6 +59,7 @@ html {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   scroll-behavior: smooth;
 }
@@ -48,9 +67,16 @@ html {
 body {
   background-color: var(--bg);
   color: var(--text);
+  font-size: 1rem;
+  line-height: 1.5;
   min-height: 100dvh;
   overflow-x: hidden;
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+[data-lang="hi"],
+[data-lang="mr"] {
+  line-height: 1.55;
 }
 
 .font-display {
@@ -62,35 +88,61 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Editorial Broadsheet Card */
+.text-fluid-hero {
+  font-size: clamp(2.125rem, 4.2vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.text-fluid-num {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  line-height: 1.1;
+}
+
+/* Signature Mandi at Night Card with cursor spotlight */
 .card {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(15, 28, 21, 0.03);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  border-radius: 16px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .card-raised {
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  box-shadow: 0 10px 30px rgba(15, 28, 21, 0.06);
+  background: var(--surface-raised);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight),
+    transparent 60%
+  );
+  transition: opacity 0.2s ease;
 }
 
 @media (hover: hover) {
   .card:hover {
-    border-color: color-mix(in srgb, var(--lime) 30%, var(--line));
-    box-shadow: 0 4px 16px rgba(15, 28, 21, 0.05);
+    border-color: color-mix(in srgb, var(--lime) 35%, transparent);
+  }
+  .card:hover::before {
+    opacity: 1;
   }
 }
 
-/* Tactile Instrument Buttons */
+/* Buttons (12px radius, sheen sweep on primary, 8% lime fill on secondary) */
 .btn-primary {
   position: relative;
+  overflow: hidden;
   background: var(--lime);
   color: var(--lime-ink);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 0.75rem 1.25rem;
   font-weight: 600;
   display: inline-flex;
@@ -98,11 +150,25 @@ body {
   justify-content: center;
   gap: 0.5rem;
   cursor: pointer;
-  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  pointer-events: none;
 }
 
 .btn-primary:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 .btn-primary:focus-visible {
@@ -112,16 +178,20 @@ body {
 
 @media (hover: hover) {
   .btn-primary:hover {
-    background: #15572A;
-    box-shadow: 0 4px 12px var(--glow-lime);
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px var(--lime), 0 0 28px var(--glow-lime);
+  }
+  .btn-primary:hover::after {
+    transform: translateX(120%) skewX(-18deg);
+    transition: transform 0.45s ease;
   }
 }
 
 .btn-secondary {
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 0.75rem 1.25rem;
   font-weight: 500;
   display: inline-flex;
@@ -129,11 +199,11 @@ body {
   justify-content: center;
   gap: 0.5rem;
   cursor: pointer;
-  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .btn-secondary:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 .btn-secondary:focus-visible {
@@ -143,16 +213,17 @@ body {
 
 @media (hover: hover) {
   .btn-secondary:hover {
-    background: var(--surface-raised);
-    border-color: var(--text);
+    background: color-mix(in srgb, var(--lime) 8%, transparent);
+    border-color: color-mix(in srgb, var(--lime) 45%, transparent);
+    box-shadow: 0 0 12px var(--glow-lime);
   }
 }
 
 .btn-destructive {
-  background: var(--surface);
+  background: transparent;
   color: var(--coral);
-  border: 1px solid color-mix(in srgb, var(--coral) 45%, transparent);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--coral) 50%, transparent);
+  border-radius: 12px;
   padding: 0.75rem 1.25rem;
   font-weight: 500;
   display: inline-flex;
@@ -160,12 +231,62 @@ body {
   justify-content: center;
   gap: 0.5rem;
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.btn-destructive:active {
+  transform: scale(0.98);
+}
+
+.btn-destructive:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .btn-destructive:hover {
-    background: color-mix(in srgb, var(--coral) 7%, var(--surface));
+    background: color-mix(in srgb, var(--coral) 10%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--coral) 30%, transparent);
+  }
+}
+
+/* Table row hover: tint, 3px lime bar slides in, chevron nudges 2px */
+.table-row-interactive {
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.table-row-interactive td:first-child {
+  position: relative;
+}
+
+.table-row-interactive td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--lime);
+  transform: scaleY(0);
+  transition: transform 0.18s ease;
+}
+
+.table-row-interactive .row-chevron {
+  transition: transform 0.18s ease;
+}
+
+@media (hover: hover) {
+  .table-row-interactive:hover {
+    background: color-mix(in srgb, var(--lime) 6%, transparent);
+  }
+  .table-row-interactive:hover td:first-child::before {
+    transform: scaleY(1);
+  }
+  .table-row-interactive:hover .row-chevron {
+    transform: translateX(2px);
   }
 }
 
@@ -179,11 +300,11 @@ body {
   left: 0;
   bottom: -4px;
   width: 100%;
-  height: 1.5px;
+  height: 2px;
   background: var(--lime);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.18s ease;
+  transition: transform 0.2s ease;
 }
 @media (hover: hover) {
   .nav-link-underline:hover::after {
@@ -191,24 +312,24 @@ body {
   }
 }
 
-/* Subtle active-listening ring */
+/* Concentric listening rings */
 @keyframes pulse-ring {
   0% {
-    transform: scale(0.96);
-    opacity: 0.45;
+    transform: scale(0.92);
+    opacity: 0.65;
   }
   70% {
-    transform: scale(1.14);
+    transform: scale(1.18);
     opacity: 0;
   }
   100% {
-    transform: scale(1.14);
+    transform: scale(1.18);
     opacity: 0;
   }
 }
 
 .animate-mic-ring {
-  animation: pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: pulse-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* Skeleton shimmer */
@@ -224,13 +345,13 @@ body {
 .skeleton {
   background: linear-gradient(
     90deg,
-    var(--surface-raised) 25%,
-    var(--bg) 50%,
-    var(--surface-raised) 75%
+    var(--surface) 25%,
+    var(--surface-raised) 50%,
+    var(--surface) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite linear;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {
