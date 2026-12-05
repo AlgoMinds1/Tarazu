@@ -7,6 +7,7 @@ import { Badge, Card } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { useApp } from "@/context/AppContext";
 import { MANDIS, MandiInfo } from "@/mock/mandis";
+import { calculateTakeHome } from "@/lib/take-home";
 import { formatINR } from "@/lib/utils";
 
 interface SellOption {
@@ -38,23 +39,28 @@ export default function SellPlannerPage() {
           waitDays === 0
             ? m.latestModalPrice[selectedCrop]
             : m.predicted7dMedian[selectedCrop];
-        const transport = pooling ? Math.round(m.transportPerQ * 0.65) : m.transportPerQ;
-        const commission = Math.round((gross * m.commissionPct) / 100);
-        const shrinkage = Math.round((gross * (m.shrinkagePct + waitDays * 0.15)) / 100);
-        const holding = waitDays * holdingPerDay;
-        const net = gross - transport - commission - m.handlingPerQ - shrinkage - holding;
+        const b = calculateTakeHome({
+          grossPerQ: gross,
+          transportPerQ: m.transportPerQ,
+          commissionPct: m.commissionPct,
+          handlingPerQ: m.handlingPerQ,
+          shrinkagePct: m.shrinkagePct,
+          waitDays,
+          holdingPerDay,
+          pooled: pooling,
+        });
         list.push({
           id: `${m.id}-${waitDays}`,
           mandi: m,
           dayLabel: waitDays === 0 ? "Sell Today" : `Wait ${waitDays} days`,
           waitDays,
-          grossPerQ: gross,
-          transportPerQ: transport,
-          commissionPerQ: commission,
-          handlingPerQ: m.handlingPerQ,
-          shrinkagePerQ: shrinkage,
-          holdingPerQ: holding,
-          netPerQ: net,
+          grossPerQ: b.grossPerQ,
+          transportPerQ: b.transportPerQ,
+          commissionPerQ: b.commissionPerQ,
+          handlingPerQ: b.handlingPerQ,
+          shrinkagePerQ: b.shrinkagePerQ,
+          holdingPerQ: b.holdingPerQ,
+          netPerQ: b.netPerQ,
         });
       });
     });
