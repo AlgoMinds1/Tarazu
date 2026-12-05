@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "MandiMind — AI Demand Forecasting for Local Markets",
   description:
     "Tell us the offer. We tell you if it is fair, when to sell, and where — in Marathi, Hindi, or English.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({

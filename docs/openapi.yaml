@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: MandiMind API (AGT35005)
+  version: 0.1.0-mvp
+  description: Contract shared between Phase 2 mock API and Phase 3+ FastAPI backend.
+paths:
+  /api/v1/mandis:
+    get:
+      summary: List mandis with pagination and search
+      parameters:
+        - name: crop
+          in: query
+          schema: { type: string, enum: [onion, tomato, potato] }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Paginated mandi list with data_freshness
+  /api/v1/forecasts:
+    get:
+      summary: Get 7d/14d price and arrival forecast series for a mandi & crop
+      parameters:
+        - name: mandi_id
+          in: query
+          required: true
+          schema: { type: string }
+        - name: crop
+          in: query
+          required: true
+          schema: { type: string, enum: [onion, tomato, potato] }
+        - name: horizon
+          in: query
+          schema: { type: integer, enum: [7, 14], default: 14 }
+      responses:
+        "200":
+          description: Forecast series with lower_bound, upper_bound, baseline, and SHAP reasons
+  /api/v1/bhav-check:
+    post:
+      summary: Evaluate a buyer offer against calibrated fair take-home price
+      responses:
+        "200":
+          description: Verdict (green, amber, red, grey), fair take-home, wait advice, best mandi, and SHAP reason
+  /api/v1/trust-ledger:
+    get:
+      summary: Paginated nightly forecast accuracy scorecard
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Scored forecast history with beat-baseline share and interval coverage

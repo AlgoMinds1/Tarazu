@@ -1,15 +1,16 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ChevronRight, Search } from "lucide-react";
 import { Badge, Card } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { Pager } from "@/components/ui/Pagination";
-import { EmptyState } from "@/components/ui/States";
+import { CardSkeleton, EmptyState, ErrorState, StaleChip } from "@/components/ui/States";
 import { useApp } from "@/context/AppContext";
-import { MANDIS, MandiInfo } from "@/mock/mandis";
+import { fetchMandis } from "@/lib/api-client";
+import type { MandiInfo } from "@/mock/mandis";
 import { formatINR, formatIndianNumber } from "@/lib/utils";
 
 function ExplorerInner() {
@@ -20,6 +21,31 @@ function ExplorerInner() {
   const query = searchParams.get("q") ?? "";
   const page = Number(searchParams.get("page") ?? "1") || 1;
   const [drawerMandi, setDrawerMandi] = useState<MandiInfo | null>(null);
+  const [items, setItems] = useState<MandiInfo[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [offline, setOffline] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const res = await fetchMandis({ q: query, page, limit: 20 });
+      setItems(res.data.items);
+      setTotal(res.data.total);
+      setOffline(res.fromOfflineCache);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, page]);
 
   const updateParams = (nextQ: string, nextPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -29,19 +55,16 @@ function ExplorerInner() {
     router.replace(`/farmer/explorer?${params.toString()}`);
   };
 
-  const filtered = MANDIS.filter(
-    (m) =>
-      m.name.toLowerCase().includes(query.toLowerCase()) ||
-      m.district.toLowerCase().includes(query.toLowerCase())
-  );
-
   return (
     <div className="space-y-6">
-      <div>
-        <Link href="/farmer" className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--lime)]">
-          <ArrowLeft className="h-3.5 w-3.5" /> Bhav Check
-        </Link>
-        <h1 className="mt-1 font-display text-2xl font-bold">Market Explorer</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <Link href="/farmer" className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--lime)]">
+            <ArrowLeft className="h-3.5 w-3.5" /> Bhav Check
+          </Link>
+          <h1 className="mt-1 font-display text-2xl font-bold">Market Explorer</h1>
+        </div>
+        {offline && <StaleChip date="Cached offline" />}
       </div>
 
       <Card className="flex flex-wrap items-center gap-3">
@@ -52,12 +75,16 @@ function ExplorerInner() {
             value={query}
             onChange={(e) => updateParams(e.target.value, 1)}
             placeholder="Filter mandi or district (resets to page 1)..."
-            className="min-h-[44px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] pl-9 pr-3 text-sm"
+            className="min-h-[48px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] pl-9 pr-3 text-sm"
           />
         </div>
       </Card>
 
-      {filtered.length === 0 ? (
+      {loading ? (
+        <CardSkeleton lines={5} />
+      ) : error ? (
+        <ErrorState onRetry={load} />
+      ) : items.length === 0 ? (
         <EmptyState
           title="No mandis match that search"
           description="Try clearing the search filter to see all Maharashtra pilot mandis."
@@ -83,7 +110,7 @@ function ExplorerInner() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((m) => (
+                {items.map((m) => (
                   <tr
                     key={m.id}
                     onClick={() => setDrawerMandi(m)}
@@ -109,9 +136,9 @@ function ExplorerInner() {
           </div>
           <Pager
             page={page}
-            totalPages={1}
+            totalPages={Math.max(1, Math.ceil(total / 20))}
             onPageChange={(p) => updateParams(query, p)}
-            totalItems={filtered.length}
+            totalItems={total}
           />
         </Card>
       )}
@@ -140,7 +167,7 @@ function ExplorerInner() {
 
 export default function MarketExplorerPage() {
   return (
-    <Suspense fallback={<div className="skeleton h-64 w-full" />}>
+    <Suspense fallback={<CardSkeleton lines={5} />}>
       <ExplorerInner />
     </Suspense>
   );

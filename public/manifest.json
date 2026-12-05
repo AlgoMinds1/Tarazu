@@ -1,0 +1,10 @@
+{
+  "name": "MandiMind — AI Demand Forecasting for Local Markets",
+  "short_name": "MandiMind",
+  "description": "Tell us the offer. We tell you if it is fair, when to sell, and where — in Marathi, Hindi, or English.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070B0A",
+  "theme_color": "#070B0A",
+  "orientation": "portrait-primary"
+}
