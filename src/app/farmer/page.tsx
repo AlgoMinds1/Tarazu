@@ -1,20 +1,41 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, HelpCircle, TrendingUp } from "lucide-react";
 import { Badge, Card } from "@/components/ui/Card";
 import { FanChart } from "@/components/charts/FanChart";
 import { useApp } from "@/context/AppContext";
-import { CROPS, FORECAST_SERIES_14D, MANDIS } from "@/mock/mandis";
+import { fetchForecast, fetchMandis } from "@/lib/api-client";
+import { CROPS, FORECAST_SERIES_14D, MANDIS, type CropId, type ForecastPoint, type MandiInfo } from "@/mock/mandis";
 import { formatINR, formatIndianNumber } from "@/lib/utils";
 
 export default function FarmerDashboardPage() {
-  const { lang, t, selectedMandiId, selectedCrop } = useApp();
-  const mandi = MANDIS.find((m) => m.id === selectedMandiId) ?? MANDIS[0];
-  const crop = CROPS.find((c) => c.id === selectedCrop) ?? CROPS[0];
+  const { lang, t, selectedMandiId, selectedCrop, setSelectedCrop } = useApp();
+  const [mandis, setMandis] = useState<MandiInfo[]>(MANDIS);
+  const [series, setSeries] = useState<ForecastPoint[]>(FORECAST_SERIES_14D);
 
-  const bestMandi = [...MANDIS].sort(
+  useEffect(() => {
+    fetchMandis({ limit: 20 })
+      .then((res) => {
+        if (res.data.items.length > 0) setMandis(res.data.items);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    fetchForecast(selectedMandiId, selectedCrop, 14)
+      .then((res) => {
+        if (res.data.series.length > 0) setSeries(res.data.series);
+      })
+      .catch(() => {});
+  }, [selectedMandiId, selectedCrop]);
+
+  const mandi = mandis.find((m) => m.id === selectedMandiId) ?? mandis[0];
+  const crop = CROPS.find((c) => c.id === selectedCrop) ?? CROPS[0];
+  const hasCropData = mandi.latestModalPrice[selectedCrop] > 0;
+
+  const bestMandi = [...mandis].sort(
     (a, b) => b.predicted7dMedian[selectedCrop] - a.predicted7dMedian[selectedCrop]
   )[0];
   const priceDiff =
@@ -24,13 +45,35 @@ export default function FarmerDashboardPage() {
     <div className="space-y-6">
       {/* Main Dashboard Overview (Simple & Farmer-Friendly) */}
       <Card raised className="p-5 sm:p-6">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[var(--text)]">
-            {t.farmerDash.greeting}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            {t.farmerDash.subtitle} ({crop.name[lang]} · {mandi.name})
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="font-display text-2xl font-bold text-[var(--text)]">
+              {t.farmerDash.greeting}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              {t.farmerDash.subtitle} ({crop.name[lang]} · {mandi.name})
+            </p>
+          </div>
+          <div
+            className="flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] p-1"
+            role="group"
+            aria-label="Select crop"
+          >
+            {CROPS.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setSelectedCrop(c.id as CropId)}
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                  selectedCrop === c.id
+                    ? "bg-[var(--lime)] text-[var(--lime-ink)] shadow-sm"
+                    : "text-[var(--muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                {c.name[lang]}
+              </button>
+            ))}
+          </div>
         </div>
       </Card>
 
@@ -39,17 +82,23 @@ export default function FarmerDashboardPage() {
         <Card>
           <span className="text-xs text-[var(--muted)]">{t.farmerDash.todayRate} ({mandi.name})</span>
           <p className="mt-1 font-mono-num text-2xl font-bold text-[var(--text)]">
-            {formatINR(mandi.latestModalPrice[selectedCrop])}{t.common.perQuintal}
+            {hasCropData
+              ? `${formatINR(mandi.latestModalPrice[selectedCrop])}${t.common.perQuintal}`
+              : "No report"}
           </p>
           <p className="mt-0.5 text-xs text-[var(--muted)]">{crop.name[lang]}</p>
         </Card>
         <Card>
           <span className="text-xs text-[var(--muted)]">{t.farmerDash.expected7d}</span>
           <p className="mt-1 font-mono-num text-2xl font-bold text-[var(--lime)]">
-            {formatINR(mandi.predicted7dMedian[selectedCrop])}{t.common.perQuintal}
+            {hasCropData
+              ? `${formatINR(mandi.predicted7dMedian[selectedCrop])}${t.common.perQuintal}`
+              : "—"}
           </p>
           <p className="mt-0.5 text-xs text-[var(--lime)]">
-            {priceDiff >= 0
+            {!hasCropData
+              ? `Try ${bestMandi.name}`
+              : priceDiff >= 0
               ? `+${formatINR(priceDiff)}${t.common.perQuintal} ${t.farmerDash.rising}`
               : `${formatINR(priceDiff)}${t.common.perQuintal} ${t.farmerDash.softening}`}
           </p>
@@ -84,8 +133,14 @@ export default function FarmerDashboardPage() {
                   {t.farmerDash.todayAt} {mandi.name} · {crop.name[lang]}
                 </span>
                 <p className="mt-1 font-mono-num text-4xl font-bold text-[var(--text)]">
-                  {formatINR(mandi.latestModalPrice[selectedCrop])}
-                  <span className="text-base font-normal text-[var(--muted)]">{t.common.perQuintal}</span>
+                  {hasCropData ? (
+                    <>
+                      {formatINR(mandi.latestModalPrice[selectedCrop])}
+                      <span className="text-base font-normal text-[var(--muted)]">{t.common.perQuintal}</span>
+                    </>
+                  ) : (
+                    <span className="text-2xl text-[var(--muted)]">No report</span>
+                  )}
                 </p>
               </div>
               <Badge
@@ -150,7 +205,7 @@ export default function FarmerDashboardPage() {
               {t.farmerDash.why}
             </Link>
           </div>
-          <FanChart data={FORECAST_SERIES_14D} compact />
+          <FanChart data={series} compact />
         </Card>
       </div>
     </div>

@@ -1,13 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, HelpCircle, ShieldCheck, Truck } from "lucide-react";
 import { Badge, Card } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { FanChart } from "@/components/charts/FanChart";
 import { useApp } from "@/context/AppContext";
-import { CROPS, CropId, FORECAST_SERIES_14D, MANDIS, SHAP_REASONS } from "@/mock/mandis";
+import { fetchForecast, fetchMandis } from "@/lib/api-client";
+import {
+  CROPS,
+  CropId,
+  FORECAST_SERIES_14D,
+  MANDIS,
+  SHAP_REASONS,
+  type ForecastPoint,
+  type MandiInfo,
+} from "@/mock/mandis";
 import { formatINR, formatIndianNumber } from "@/lib/utils";
 
 export default function ForecastStudioPage() {
@@ -15,10 +24,30 @@ export default function ForecastStudioPage() {
   const [horizon, setHorizon] = useState<7 | 14>(14);
   const [showBaseline, setShowBaseline] = useState(true);
   const [whyOpen, setWhyOpen] = useState(false);
+  const [mandis, setMandis] = useState<MandiInfo[]>(MANDIS);
+  const [series, setSeries] = useState<ForecastPoint[]>(FORECAST_SERIES_14D);
 
-  const mandi = MANDIS.find((m) => m.id === selectedMandiId) ?? MANDIS[0];
+  useEffect(() => {
+    fetchMandis({ limit: 20 })
+      .then((res) => {
+        if (res.data.items.length > 0) setMandis(res.data.items);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    fetchForecast(selectedMandiId, selectedCrop, horizon)
+      .then((res) => {
+        if (res.data.series.length > 0) setSeries(res.data.series);
+      })
+      .catch(() => {});
+  }, [selectedMandiId, selectedCrop, horizon]);
+
+  const mandi = mandis.find((m) => m.id === selectedMandiId) ?? mandis[0];
   const visibleData =
-    horizon === 7 ? FORECAST_SERIES_14D.slice(0, 17) : FORECAST_SERIES_14D;
+    series === FORECAST_SERIES_14D && horizon === 7
+      ? FORECAST_SERIES_14D.slice(0, 17)
+      : series;
 
   return (
     <div className="space-y-6">
@@ -56,7 +85,7 @@ export default function ForecastStudioPage() {
             onChange={(e) => setSelectedMandiId(e.target.value)}
             className="min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3 text-sm"
           >
-            {MANDIS.map((m) => (
+            {mandis.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
               </option>

@@ -12,11 +12,11 @@ import { cn } from "@/lib/utils";
 
 export default function FarmerSignupPage() {
   const router = useRouter();
-  const { lang, setLang } = useApp();
+  const { lang, setLang, setSelectedMandiId, setSelectedCrop } = useApp();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
-  const [district, setDistrict] = useState("Nashik");
+  const [district, setDistrict] = useState("Pune");
   const [crops, setCrops] = useState<CropId[]>(["onion"]);
 
   const toggleCrop = (id: CropId) => {
@@ -188,7 +188,17 @@ export default function FarmerSignupPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => router.push("/farmer")}
+                  onClick={() => {
+                    const districtMandiMap: Record<string, string> = {
+                      Pune: "pune",
+                      Nashik: "lasalgaon",
+                      Solapur: "solapur",
+                      Ahmednagar: "ahmednagar",
+                    };
+                    setSelectedMandiId(districtMandiMap[district] ?? "pune");
+                    if (crops[0]) setSelectedCrop(crops[0]);
+                    router.push("/farmer");
+                  }}
                   className="btn-primary text-sm"
                 >
                   Finish & Open Bhav Check

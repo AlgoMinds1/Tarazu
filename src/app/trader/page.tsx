@@ -7,11 +7,11 @@ import { Badge, Card } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { FanChart } from "@/components/charts/FanChart";
 import { useApp } from "@/context/AppContext";
-import { FORECAST_SERIES_14D, MANDIS, MandiInfo } from "@/mock/mandis";
+import { CROPS, FORECAST_SERIES_14D, MANDIS, MandiInfo, type CropId } from "@/mock/mandis";
 import { formatINR, formatIndianNumber } from "@/lib/utils";
 
 export default function TraderDashboardPage() {
-  const { selectedCrop } = useApp();
+  const { lang, selectedCrop, setSelectedCrop } = useApp();
   const [drawerMandi, setDrawerMandi] = useState<MandiInfo | null>(null);
 
   return (
@@ -26,6 +26,26 @@ export default function TraderDashboardPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
+            <div
+              className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] p-1"
+              role="group"
+              aria-label="Select crop"
+            >
+              {CROPS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSelectedCrop(c.id as CropId)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    selectedCrop === c.id
+                      ? "bg-[var(--lime)] text-[var(--lime-ink)] shadow-sm"
+                      : "text-[var(--muted)] hover:text-[var(--text)]"
+                  }`}
+                >
+                  {c.name[lang]}
+                </button>
+              ))}
+            </div>
             <Link href="/trader/procurement" className="btn-primary text-xs">
               Open Procurement Planner
             </Link>
