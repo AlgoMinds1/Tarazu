@@ -102,16 +102,6 @@ export function FanChart({
           role="img"
           aria-label="Price forecast fan chart"
         >
-          <defs>
-            <filter id="limeGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
           {/* Horizontal grid lines */}
           {[0.2, 0.5, 0.8].map((frac, idx) => {
             const y = 18 + frac * (240 - 36);
@@ -141,7 +131,7 @@ export function FanChart({
 
           {/* Conformal interval band */}
           {bandPath && (
-            <path d={bandPath} fill="var(--lime)" fillOpacity="0.12" />
+            <path d={bandPath} fill="var(--lime)" fillOpacity="0.11" />
           )}
 
           {/* Baseline dashed grey */}
@@ -150,23 +140,23 @@ export function FanChart({
               d={baselinePath}
               fill="none"
               stroke="var(--muted)"
-              strokeWidth="1.75"
+              strokeWidth="1.5"
               strokeDasharray="5 5"
             />
           )}
 
-          {/* Actual historical values (solid white/text) */}
+          {/* Actual historical values */}
           {actualPath && (
             <path
               d={actualPath}
               fill="none"
               stroke="var(--text)"
-              strokeWidth="2.5"
+              strokeWidth="2.25"
               strokeLinecap="round"
             />
           )}
 
-          {/* Median forecast (lime with soft glow) */}
+          {/* Median forecast */}
           {medianPath && (
             <path
               d={medianPath}
@@ -174,7 +164,6 @@ export function FanChart({
               stroke="var(--lime)"
               strokeWidth="2.75"
               strokeLinecap="round"
-              filter="url(#limeGlow)"
             />
           )}
 
@@ -193,16 +182,16 @@ export function FanChart({
                 <circle
                   cx={active.x}
                   cy={active.yMedian ?? active.yActual}
-                  r="5.5"
+                  r="5"
                   fill="var(--lime)"
-                  stroke="var(--bg)"
+                  stroke="var(--surface)"
                   strokeWidth="2"
                 />
               )}
             </g>
           )}
 
-          {/* Invisible hit targets */}
+          {/* Hit targets */}
           {coords.map((c, idx) => (
             <rect
               key={c.point.date}
@@ -219,10 +208,10 @@ export function FanChart({
         </svg>
       </div>
 
-      {/* Touch & hover detail strip under chart (no modal over chart) */}
+      {/* Touch & hover detail strip */}
       {active && (
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-raised)] px-3.5 py-2 text-xs">
-          <div className="flex items-center gap-3">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2 text-xs">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="font-semibold text-[var(--text)]">{active.point.date}</span>
             {active.point.actual !== undefined && (
               <span className="text-[var(--text)]">
@@ -236,7 +225,7 @@ export function FanChart({
             )}
             {active.point.lower !== undefined && active.point.upper !== undefined && (
               <span className="text-[var(--muted)]">
-                Range: <span className="font-mono-num">{formatINR(active.point.lower)}–{formatINR(active.point.upper)}</span>
+                80% Band: <span className="font-mono-num">{formatINR(active.point.lower)}–{formatINR(active.point.upper)}</span>
               </span>
             )}
           </div>

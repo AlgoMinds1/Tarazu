@@ -2,15 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Mic,
-  Radar,
-  ShieldCheck,
-  Sprout,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { SampleRibbon } from "@/components/ui/Logo";
 import { Badge, Card } from "@/components/ui/Card";
@@ -31,36 +23,48 @@ export default function LandingPage() {
       <SampleRibbon />
       <PublicNavbar />
 
-      {/* 1. Hero with subtle Mandi Pulse background + Guest Bhav Check */}
-      <section className="relative overflow-hidden border-b border-[var(--line)]">
-        {/* Subtle SVG Mandi Pulse nodes in background */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1200 500"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
-        >
-          <path
-            d="M120 380 Q 380 220 620 290 T 1060 160"
-            fill="none"
-            stroke="var(--line-strong)"
-            strokeWidth="1.5"
-            strokeDasharray="4 6"
-          />
-          <circle cx="280" cy="270" r="6" fill="var(--lime)" />
-          <circle cx="280" cy="270" r="22" stroke="var(--lime)" strokeOpacity="0.3" fill="none" />
-          <circle cx="620" cy="290" r="5" fill="var(--teal)" />
-          <circle cx="880" cy="210" r="7" fill="var(--amber)" />
-          <circle cx="880" cy="210" r="26" stroke="var(--amber)" strokeOpacity="0.25" fill="none" />
-        </svg>
+      {/* Live Market Ticker Strip — "The data is the decoration" */}
+      <div className="border-b border-[var(--line)] bg-[var(--surface)]">
+        <div className="mx-auto flex max-w-[1440px] items-center gap-6 overflow-x-auto px-4 py-2.5 text-xs sm:px-6">
+          <span className="shrink-0 font-mono-num font-semibold uppercase tracking-wider text-[var(--muted)]">
+            Maharashtra Pilot · 4 Dec
+          </span>
+          <span className="h-3.5 w-px shrink-0 bg-[var(--line-strong)]" />
+          {MANDIS.slice(0, 4).map((m) => (
+            <Link
+              key={m.id}
+              href="/explore"
+              className="flex shrink-0 items-center gap-2 hover:text-[var(--lime)]"
+            >
+              <span className="font-medium text-[var(--text)]">{m.name}</span>
+              <span className="font-mono-num font-semibold text-[var(--lime)]">
+                {formatINR(m.latestModalPrice.onion)}/q
+              </span>
+              <span
+                className={`font-mono-num text-[11px] ${
+                  m.pressureLabel === "Supply Glut"
+                    ? "text-[var(--coral)]"
+                    : "text-[var(--muted)]"
+                }`}
+              >
+                {m.pressureLabel === "Supply Glut"
+                  ? "GLUT"
+                  : `7d ${formatINR(m.predicted7dMedian.onion)}`}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
 
-        <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-20">
+      {/* 1. Editorial Hero + Guest Bhav Check */}
+      <section className="border-b border-[var(--line)]">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-16">
           <div className="lg:col-span-6 space-y-6">
-            <Badge tone="lime">
-              <Sprout className="h-3.5 w-3.5" />
-              {t.hero.eyebrow}
-            </Badge>
+            <p className="font-mono-num text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+              AGT35005 · Onion, Tomato & Potato · Nashik · Pune · Solapur
+            </p>
 
-            <h1 className="font-display text-4xl font-bold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl leading-[1.08]">
+            <h1 className="font-display text-4xl font-bold tracking-[-0.03em] text-[var(--text)] sm:text-5xl lg:text-[3.5rem] leading-[1.06]">
               {t.hero.headline}
             </h1>
 
@@ -68,7 +72,7 @@ export default function LandingPage() {
               {t.hero.subhead}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link href="/farmer/login" className="btn-primary px-6 py-3.5 text-base">
                 {t.hero.iGrow}
                 <ArrowRight className="h-4 w-4" />
@@ -78,24 +82,43 @@ export default function LandingPage() {
               </Link>
               <Link
                 href="/trust"
-                className="px-3 py-2 text-sm font-medium text-[var(--muted)] hover:text-[var(--lime)]"
+                className="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-[var(--muted)] hover:text-[var(--lime)]"
               >
-                {t.nav.trustLedger} →
+                {t.nav.trustLedger}
+                <ArrowUpRight className="h-4 w-4" />
               </Link>
+            </div>
+
+            {/* Quiet factual proof strip */}
+            <div className="grid grid-cols-3 gap-4 border-t border-[var(--line)] pt-5 text-xs">
+              <div>
+                <p className="font-mono-num text-lg font-bold text-[var(--text)]">78%</p>
+                <p className="text-[var(--muted)]">Beat naive baseline</p>
+              </div>
+              <div>
+                <p className="font-mono-num text-lg font-bold text-[var(--text)]">84%</p>
+                <p className="text-[var(--muted)]">Conformal coverage</p>
+              </div>
+              <div>
+                <p className="font-mono-num text-lg font-bold text-[var(--text)]">3 langs</p>
+                <p className="text-[var(--muted)]">Marathi · Hindi · EN</p>
+              </div>
             </div>
           </div>
 
-          {/* Right: Phone frame with live Guest Bhav Check */}
+          {/* Right: Live Guest Bhav Check Instrument */}
           <div className="lg:col-span-6">
-            <Card raised className="mx-auto max-w-lg border-[var(--line-strong)] shadow-2xl">
+            <Card raised className="mx-auto max-w-lg">
               <div className="mb-4 flex items-center justify-between border-b border-[var(--line)] pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--lime)]" />
+                  <span className="h-2 w-2 rounded-full bg-[var(--lime)]" />
                   <span className="font-display text-sm font-semibold">
-                    {t.hero.tryGuest} (Guest)
+                    {t.hero.tryGuest}
                   </span>
                 </div>
-                <span className="text-[11px] text-[var(--muted)]">{t.common.dataDate}</span>
+                <span className="font-mono-num text-[11px] text-[var(--muted)]">
+                  {t.common.dataDate}
+                </span>
               </div>
               <BhavCheckWidget isGuest compact />
             </Card>
@@ -103,73 +126,66 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 2. How it works */}
-      <section id="how-it-works" className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--lime)]">
-              10-second workflow
-            </p>
-            <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
-              How Bhav Check works
+      {/* 2. How Bhav Check Works — Editorial 3-Step Ledger Strip (No 3 identical icon cards) */}
+      <section id="how-it-works" className="border-b border-[var(--line)] bg-[var(--surface)]">
+        <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6">
+          <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4">
+            <h2 className="font-display text-2xl font-bold tracking-tight">
+              From buyer offer to fair decision
             </h2>
+            <span className="font-mono-num text-xs text-[var(--muted)]">
+              Trends · Festival cycles · Weather · Demand Pressure Index
+            </span>
           </div>
-          <span className="text-xs text-[var(--muted)]">
-            Trends · Festival cycles · Weather · Demand Pressure Index
-          </span>
-        </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          <Card>
-            <div className="flex items-center justify-between">
-              <span className="font-mono-num text-xs text-[var(--lime)]">01</span>
-              <Mic className="h-4 w-4 text-[var(--lime)]" />
+          <div className="grid grid-cols-1 divide-y divide-[var(--line)] border-y border-[var(--line)] md:grid-cols-3 md:divide-x md:divide-y-0">
+            <div className="py-5 md:pr-6">
+              <span className="font-mono-num text-xs font-semibold text-[var(--lime)]">STEP 01 · VOICE OR TYPE</span>
+              <h3 className="mt-2 font-display text-lg font-semibold">Speak & confirm numbers</h3>
+              <p className="mt-1.5 text-sm text-[var(--muted)]">
+                Say “40 quintal onion, ₹1,950” in Marathi, Hindi, or English. Confirm the parsed digits before any judgment runs.
+              </p>
             </div>
-            <h3 className="mt-3 font-display text-lg font-semibold">Speak the buyer&apos;s offer</h3>
-            <p className="mt-1.5 text-sm text-[var(--muted)]">
-              Say crop, quintals, and ₹/q in Marathi, Hindi, or English. Always confirm parsed numbers before judging.
-            </p>
-          </Card>
-          <Card>
-            <div className="flex items-center justify-between">
-              <span className="font-mono-num text-xs text-[var(--amber)]">02</span>
-              <TrendingUp className="h-4 w-4 text-[var(--amber)]" />
+            <div className="py-5 md:px-6">
+              <span className="font-mono-num text-xs font-semibold text-[var(--amber)]">STEP 02 · NET ARITHMETIC</span>
+              <h3 className="mt-2 font-display text-lg font-semibold">Compare against fair take-home</h3>
+              <p className="mt-1.5 text-sm text-[var(--muted)]">
+                Benchmarks the offer against 7-day lower-bound mandi prices minus transport, commission, handling, and shrinkage.
+              </p>
             </div>
-            <h3 className="mt-3 font-display text-lg font-semibold">See verdict & wait advice</h3>
-            <p className="mt-1.5 text-sm text-[var(--muted)]">
-              Compares offer against calibrated 7-day lower-bound take-home after transport, commission, and shrinkage.
-            </p>
-          </Card>
-          <Card>
-            <div className="flex items-center justify-between">
-              <span className="font-mono-num text-xs text-[var(--teal)]">03</span>
-              <ShieldCheck className="h-4 w-4 text-[var(--teal)]" />
+            <div className="py-5 md:pl-6">
+              <span className="font-mono-num text-xs font-semibold text-[var(--teal)]">STEP 03 · VERIFY & ACT</span>
+              <h3 className="mt-2 font-display text-lg font-semibold">Inspect drivers or hold</h3>
+              <p className="mt-1.5 text-sm text-[var(--muted)]">
+                Read the one-line SHAP driver, check the Trust Ledger accuracy for your mandi, or share the verdict card on WhatsApp.
+              </p>
             </div>
-            <h3 className="mt-3 font-display text-lg font-semibold">Verify or share</h3>
-            <p className="mt-1.5 text-sm text-[var(--muted)]">
-              Inspect plain-language SHAP drivers, check Trust Ledger accuracy, or share the verdict card on WhatsApp.
-            </p>
-          </Card>
+          </div>
         </div>
       </section>
 
-      {/* 3. Interactive Take-Home Slider + 4. Fan Chart */}
-      <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-4 pb-14 sm:px-6 lg:grid-cols-12">
-        <Card className="lg:col-span-5 flex flex-col justify-between">
+      {/* 3. Take-Home Calculator + 4. Forecast Fan Chart */}
+      <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-4 py-12 sm:px-6 lg:grid-cols-12">
+        <Card className="lg:col-span-5 flex flex-col justify-between p-5 sm:p-6">
           <div>
-            <Badge tone="amber">Sell Planner Preview</Badge>
-            <h2 className="mt-3 font-display text-xl font-bold">
-              Take-home calculator
+            <div className="flex items-center justify-between">
+              <span className="font-mono-num text-xs uppercase tracking-wider text-[var(--amber)]">
+                Sell Planner
+              </span>
+              <span className="text-xs text-[var(--muted)]">Editable defaults</span>
+            </div>
+            <h2 className="mt-2 font-display text-xl font-bold">
+              Net take-home simulator
             </h2>
             <p className="mt-1 text-xs text-[var(--muted)]">
-              Drag lot size and extra haul distance to compare net realization across Nashik & Pune mandis.
+              Adjust lot size and extra haul distance to compare net ₹/q across Nashik and Pune.
             </p>
 
             <div className="mt-5 space-y-4">
               <div>
                 <div className="flex justify-between text-xs">
                   <span className="text-[var(--muted)]">Lot Quantity</span>
-                  <span className="font-mono-num font-semibold text-[var(--lime)]">{qty} q</span>
+                  <span className="font-mono-num font-semibold text-[var(--text)]">{qty} q</span>
                 </div>
                 <input
                   type="range"
@@ -182,8 +198,8 @@ export default function LandingPage() {
               </div>
               <div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-[var(--muted)]">Farm-to-Mandi Extra Distance</span>
-                  <span className="font-mono-num font-semibold text-[var(--teal)]">{extraKm} km</span>
+                  <span className="text-[var(--muted)]">Extra Distance</span>
+                  <span className="font-mono-num font-semibold text-[var(--text)]">{extraKm} km</span>
                 </div>
                 <input
                   type="range"
@@ -196,7 +212,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-5 divide-y divide-[var(--line)] rounded-xl border border-[var(--line)] bg-[var(--bg)]">
               {MANDIS.slice(0, 3).map((m) => {
                 const net =
                   m.predicted7dMedian.onion -
@@ -207,7 +223,7 @@ export default function LandingPage() {
                 return (
                   <div
                     key={m.id}
-                    className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-sm"
+                    className="flex items-center justify-between px-3.5 py-2.5 text-sm"
                   >
                     <div>
                       <p className="font-medium text-[var(--text)]">{m.name}</p>
@@ -218,7 +234,7 @@ export default function LandingPage() {
                         {formatINR(net)}/q
                       </p>
                       <p className="font-mono-num text-[11px] text-[var(--muted)]">
-                        Total {formatINR(net * qty)}
+                        Lot {formatINR(net * qty)}
                       </p>
                     </div>
                   </div>
@@ -232,14 +248,14 @@ export default function LandingPage() {
           </Link>
         </Card>
 
-        <Card className="lg:col-span-7">
+        <Card className="lg:col-span-7 p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-xl font-bold">
                 Lasalgaon Onion · 14-Day Forecast Fan
               </h2>
               <p className="text-xs text-[var(--muted)]">
-                Calibrated interval band (12% opacity) vs. seasonal-naive baseline
+                Calibrated 80% conformal band vs. seasonal-naive baseline
               </p>
             </div>
             <button
@@ -254,18 +270,18 @@ export default function LandingPage() {
         </Card>
       </section>
 
-      {/* 5. Trust Scoreboard & 6. Glut Radar Teaser */}
+      {/* 5. Trust Scoreboard & 6. Glut Radar */}
       <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-4 pb-14 sm:px-6 lg:grid-cols-12">
-        <Card className="lg:col-span-8">
+        <Card className="lg:col-span-8 p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="font-display text-xl font-bold">Public Trust Ledger</h2>
               <p className="text-xs text-[var(--muted)]">
-                Scored nightly against AGMARKNET actuals; falls back to baseline when uncertain.
+                Scored nightly against AGMARKNET reports; falls back to baseline when uncertain.
               </p>
             </div>
             <Link href="/trust" className="text-xs font-semibold text-[var(--lime)] hover:underline">
-              View all →
+              Full ledger →
             </Link>
           </div>
           <div className="overflow-x-auto">
@@ -276,7 +292,7 @@ export default function LandingPage() {
                   <th className="py-2.5 pr-3">Week</th>
                   <th className="py-2.5 pr-3">Predicted</th>
                   <th className="py-2.5 pr-3">Actual</th>
-                  <th className="py-2.5">Status</th>
+                  <th className="py-2.5">Engine</th>
                 </tr>
               </thead>
               <tbody>
@@ -299,21 +315,20 @@ export default function LandingPage() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-4 flex flex-col justify-between border-[color-mix(in_srgb,var(--coral)_35%,transparent)]">
+        <Card className="lg:col-span-4 flex flex-col justify-between border-l-4 border-l-[var(--coral)] p-5 sm:p-6">
           <div>
-            <Badge tone="coral">
-              <Radar className="h-3.5 w-3.5" />
-              Glut Radar Teaser
-            </Badge>
-            <h2 className="mt-3 font-display text-xl font-bold">
+            <span className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[var(--coral)]">
+              Glut Radar Alert
+            </span>
+            <h2 className="mt-2 font-display text-xl font-bold">
               2 nearby mandis flooded
             </h2>
-            <p className="mt-1.5 text-sm text-[var(--muted)]">
-              Solapur (+2.48σ onion arrivals) and Pune (+2.35σ tomato arrivals) show supply-glut pressure this week.
+            <p className="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+              Solapur (<span className="font-mono-num text-[var(--text)]">+2.48σ</span> onion arrivals) and Pune (<span className="font-mono-num text-[var(--text)]">+2.35σ</span> tomato arrivals) show supply-glut pressure this week.
             </p>
           </div>
           <Link href="/explore" className="btn-secondary mt-5 w-full text-xs">
-            Explore sample dashboard
+            Explore market data
           </Link>
         </Card>
       </section>
