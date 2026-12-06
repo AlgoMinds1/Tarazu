@@ -36,6 +36,8 @@ export interface MandiInfo {
   distanceKm: number;
   lat: number;
   lng: number;
+  eligible?: boolean;
+  eligible_crops?: string[];
   latestModalPrice: Record<CropId, number>;
   predicted7dMedian: Record<CropId, number>;
   predicted7dLower: Record<CropId, number>;

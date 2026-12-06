@@ -1,0 +1,111 @@
+from datetime import date, datetime
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db import Base
+
+
+class Mandi(Base):
+    __tablename__ = "mandis"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    agmarknet_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    district: Mapped[str] = mapped_column(String(64), nullable=False)
+    state: Mapped[str] = mapped_column(String(64), nullable=False, default="Maharashtra")
+    lat: Mapped[float] = mapped_column(Float, nullable=False)
+    lng: Mapped[float] = mapped_column(Float, nullable=False)
+    distance_km: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    is_neighbour_only: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    eligible_crops: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    transport_per_q: Mapped[float] = mapped_column(Float, nullable=False, default=100.0)
+    commission_pct: Mapped[float] = mapped_column(Float, nullable=False, default=4.0)
+    handling_per_q: Mapped[float] = mapped_column(Float, nullable=False, default=35.0)
+    shrinkage_pct: Mapped[float] = mapped_column(Float, nullable=False, default=1.5)
+
+
+class Price(Base):
+    __tablename__ = "prices"
+    __table_args__ = (
+        UniqueConstraint("mandi_id", "crop", "date", "variety", "grade", name="uq_prices_natural"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mandi_id: Mapped[str] = mapped_column(String(64), ForeignKey("mandis.id"), nullable=False, index=True)
+    crop: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    variety: Mapped[str] = mapped_column(String(64), nullable=False)
+    grade: Mapped[str] = mapped_column(String(32), nullable=False)
+    min_price: Mapped[float] = mapped_column(Float, nullable=False)
+    max_price: Mapped[float] = mapped_column(Float, nullable=False)
+    modal_price: Mapped[float] = mapped_column(Float, nullable=False)
+    price_unit: Mapped[str] = mapped_column(String(32), nullable=False, default="Rs./Quintal")
+    is_primary_variety: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    days_since_last_report: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    price_changed_flag: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Arrival(Base):
+    __tablename__ = "arrivals"
+    __table_args__ = (
+        UniqueConstraint("mandi_id", "crop", "date", "variety", "grade", name="uq_arrivals_natural"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mandi_id: Mapped[str] = mapped_column(String(64), ForeignKey("mandis.id"), nullable=False, index=True)
+    crop: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    variety: Mapped[str] = mapped_column(String(64), nullable=False)
+    grade: Mapped[str] = mapped_column(String(32), nullable=False)
+    arrival_quintals: Mapped[float] = mapped_column(Float, nullable=False)
+    source_value: Mapped[float] = mapped_column(Float, nullable=False)
+    source_unit: Mapped[str] = mapped_column(String(32), nullable=False)
+    is_primary_variety: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_outlier: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    days_since_last_report: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Weather(Base):
+    __tablename__ = "weather"
+    __table_args__ = (
+        UniqueConstraint("mandi_id", "date", name="uq_weather_mandi_date"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mandi_id: Mapped[str] = mapped_column(String(64), ForeignKey("mandis.id"), nullable=False, index=True)
+    date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    temp_max_c: Mapped[float | None] = mapped_column(Float, nullable=True)
+    temp_min_c: Mapped[float | None] = mapped_column(Float, nullable=True)
+    precipitation_mm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    rain_mm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    source: Mapped[str] = mapped_column(String(64), nullable=False, default="open-meteo")
+
+
+class Event(Base):
+    __tablename__ = "events"
+    __table_args__ = (
+        UniqueConstraint("date", "title", name="uq_events_date_title"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), nullable=False)  # Festival, Fasting, Policy
+    crops_affected: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    note: Mapped[str] = mapped_column(Text, nullable=False)
+    source_url: Mapped[str] = mapped_column(Text, nullable=False)

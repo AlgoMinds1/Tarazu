@@ -28,22 +28,23 @@ export default function ForecastStudioPage() {
   const [series, setSeries] = useState<ForecastPoint[]>(FORECAST_SERIES_14D);
 
   useEffect(() => {
-    fetchMandis({ limit: 20 })
+    fetchMandis({ crop: selectedCrop, limit: 20 })
       .then((res) => {
         if (res.data.items.length > 0) setMandis(res.data.items);
       })
       .catch(() => {});
-  }, []);
+  }, [selectedCrop]);
 
   useEffect(() => {
     fetchForecast(selectedMandiId, selectedCrop, horizon)
       .then((res) => {
-        if (res.data.series.length > 0) setSeries(res.data.series);
+        setSeries(res.data.series ?? []);
       })
       .catch(() => {});
   }, [selectedMandiId, selectedCrop, horizon]);
 
   const mandi = mandis.find((m) => m.id === selectedMandiId) ?? mandis[0];
+  const isEligible = mandi.eligible !== false && (mandi.arrivalsTodayQ?.[selectedCrop] ?? null) !== null;
   const visibleData =
     series === FORECAST_SERIES_14D && horizon === 7
       ? FORECAST_SERIES_14D.slice(0, 17)
@@ -135,25 +136,31 @@ export default function ForecastStudioPage() {
             Why this forecast?
           </button>
         </div>
-        <FanChart data={visibleData} showBaseline={showBaseline} />
+        {isEligible ? (
+          <FanChart data={visibleData} showBaseline={showBaseline} />
+        ) : (
+          <p className="py-12 text-center text-sm text-[var(--muted)]">
+            Not enough data for {mandi.name} · {selectedCrop}.
+          </p>
+        )}
       </Card>
 
       {/* Two equal cards: Arrivals forecast & Reliability badge */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-[var(--muted)]">Arrivals Forecast (Supply)</span>
+            <span className="text-xs text-[var(--muted)]">Latest Arrivals (Supply)</span>
             <Truck className="h-4 w-4 text-[var(--teal)]" />
           </div>
           <p className="mt-2 font-mono-num text-2xl font-bold">
-            {formatIndianNumber(mandi.arrivalsTodayQ[selectedCrop])} q
+            {isEligible && mandi.arrivalsTodayQ?.[selectedCrop] != null
+              ? `${formatIndianNumber(mandi.arrivalsTodayQ[selectedCrop]!)} q`
+              : "Not enough data"}
           </p>
           <p className="mt-1 text-xs text-[var(--muted)]">
-            Anomaly z-score:{" "}
-            <span className="font-mono-num text-[var(--text)]">
-              {mandi.arrivalsAnomalyZ[selectedCrop]}σ
-            </span>{" "}
-            · {mandi.pressureLabel}
+            {mandi.arrivalsAnomalyZ?.[selectedCrop] != null
+              ? `Anomaly z-score: ${mandi.arrivalsAnomalyZ[selectedCrop]}σ · ${mandi.pressureLabel ?? ""}`
+              : `Updated ${mandi.dataFreshness ?? "—"}`}
           </p>
         </Card>
 
@@ -164,14 +171,14 @@ export default function ForecastStudioPage() {
           </div>
           <div className="mt-2 flex items-center gap-2">
             <Badge tone={mandi.reliability === "High" ? "lime" : "amber"}>
-              {mandi.reliability}
+              {mandi.reliability ?? "Pending Phase 4"}
             </Badge>
             <span className="font-mono-num text-sm font-semibold">
-              8/10 weeks accurate
+              {mandi.reliability ? "8/10 weeks accurate" : "Actuals live · Forecast pending"}
             </span>
           </div>
           <div className="mt-3 flex items-center justify-between text-xs">
-            <span className="text-[var(--muted)]">Updated {mandi.dataFreshness}</span>
+            <span className="text-[var(--muted)]">Updated {mandi.dataFreshness ?? "—"}</span>
             <Link href="/trust" className="font-semibold text-[var(--lime)] hover:underline">
               Open Trust Replay →
             </Link>

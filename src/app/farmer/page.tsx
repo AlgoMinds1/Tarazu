@@ -16,30 +16,37 @@ export default function FarmerDashboardPage() {
   const [series, setSeries] = useState<ForecastPoint[]>(FORECAST_SERIES_14D);
 
   useEffect(() => {
-    fetchMandis({ limit: 20 })
+    fetchMandis({ crop: selectedCrop, limit: 20 })
       .then((res) => {
         if (res.data.items.length > 0) setMandis(res.data.items);
       })
       .catch(() => {});
-  }, []);
+  }, [selectedCrop]);
 
   useEffect(() => {
     fetchForecast(selectedMandiId, selectedCrop, 14)
       .then((res) => {
-        if (res.data.series.length > 0) setSeries(res.data.series);
+        setSeries(res.data.series ?? []);
       })
       .catch(() => {});
   }, [selectedMandiId, selectedCrop]);
 
   const mandi = mandis.find((m) => m.id === selectedMandiId) ?? mandis[0];
   const crop = CROPS.find((c) => c.id === selectedCrop) ?? CROPS[0];
-  const hasCropData = mandi.latestModalPrice[selectedCrop] > 0;
+  const latestModal = mandi.latestModalPrice?.[selectedCrop] ?? null;
+  const latestArrivals = mandi.arrivalsTodayQ?.[selectedCrop] ?? null;
+  const isEligible = mandi.eligible !== false && latestModal !== null && latestModal > 0;
+  const predictedMedian = mandi.predicted7dMedian?.[selectedCrop] ?? null;
+  const dpiVal = mandi.dpi?.[selectedCrop] ?? null;
 
-  const bestMandi = [...mandis].sort(
-    (a, b) => b.predicted7dMedian[selectedCrop] - a.predicted7dMedian[selectedCrop]
+  const eligibleMandis = mandis.filter((m) => m.eligible !== false && (m.latestModalPrice?.[selectedCrop] ?? 0) > 0);
+  const bestMandi = [...(eligibleMandis.length > 0 ? eligibleMandis : mandis)].sort(
+    (a, b) =>
+      (b.predicted7dMedian?.[selectedCrop] ?? b.latestModalPrice?.[selectedCrop] ?? 0) -
+      (a.predicted7dMedian?.[selectedCrop] ?? a.latestModalPrice?.[selectedCrop] ?? 0)
   )[0];
   const priceDiff =
-    mandi.predicted7dMedian[selectedCrop] - mandi.latestModalPrice[selectedCrop];
+    predictedMedian !== null && latestModal !== null ? predictedMedian - latestModal : null;
 
   return (
     <div className="space-y-6">
@@ -82,22 +89,26 @@ export default function FarmerDashboardPage() {
         <Card>
           <span className="text-xs text-[var(--muted)]">{t.farmerDash.todayRate} ({mandi.name})</span>
           <p className="mt-1 font-mono-num text-2xl font-bold text-[var(--text)]">
-            {hasCropData
-              ? `${formatINR(mandi.latestModalPrice[selectedCrop])}${t.common.perQuintal}`
-              : "No report"}
+            {isEligible
+              ? `${formatINR(latestModal!)}${t.common.perQuintal}`
+              : "Not enough data"}
           </p>
-          <p className="mt-0.5 text-xs text-[var(--muted)]">{crop.name[lang]}</p>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
+            {crop.name[lang]}{mandi.dataFreshness ? ` · ${mandi.dataFreshness}` : ""}
+          </p>
         </Card>
         <Card>
           <span className="text-xs text-[var(--muted)]">{t.farmerDash.expected7d}</span>
           <p className="mt-1 font-mono-num text-2xl font-bold text-[var(--lime)]">
-            {hasCropData
-              ? `${formatINR(mandi.predicted7dMedian[selectedCrop])}${t.common.perQuintal}`
+            {isEligible && predictedMedian !== null
+              ? `${formatINR(predictedMedian)}${t.common.perQuintal}`
               : "—"}
           </p>
           <p className="mt-0.5 text-xs text-[var(--lime)]">
-            {!hasCropData
+            {!isEligible
               ? `Try ${bestMandi.name}`
+              : priceDiff === null
+              ? "Models pending (Phase 4)"
               : priceDiff >= 0
               ? `+${formatINR(priceDiff)}${t.common.perQuintal} ${t.farmerDash.rising}`
               : `${formatINR(priceDiff)}${t.common.perQuintal} ${t.farmerDash.softening}`}
@@ -109,16 +120,20 @@ export default function FarmerDashboardPage() {
             {bestMandi.name}
           </p>
           <p className="mt-0.5 font-mono-num text-xs text-[var(--teal)]">
-            {formatINR(bestMandi.predicted7dMedian[selectedCrop])}{t.common.perQuintal}
+            {bestMandi.latestModalPrice?.[selectedCrop] != null
+              ? `${formatINR(bestMandi.latestModalPrice[selectedCrop]!)}${t.common.perQuintal}`
+              : "Not enough data"}
           </p>
         </Card>
         <Card>
           <span className="text-xs text-[var(--muted)]">{t.farmerDash.marketSupply}</span>
           <p className="mt-1 font-display text-xl font-bold text-[var(--text)]">
-            {mandi.pressureLabel}
+            {isEligible ? (mandi.pressureLabel ?? "Live Arrivals") : "Not enough data"}
           </p>
           <p className="mt-0.5 text-xs text-[var(--muted)]">
-            {formatIndianNumber(mandi.arrivalsTodayQ[selectedCrop])} {t.farmerDash.arrivedToday}
+            {isEligible && latestArrivals !== null
+              ? `${formatIndianNumber(latestArrivals)} ${t.farmerDash.arrivedToday}`
+              : "—"}
           </p>
         </Card>
       </div>
@@ -133,13 +148,13 @@ export default function FarmerDashboardPage() {
                   {t.farmerDash.todayAt} {mandi.name} · {crop.name[lang]}
                 </span>
                 <p className="mt-1 font-mono-num text-4xl font-bold text-[var(--text)]">
-                  {hasCropData ? (
+                  {isEligible ? (
                     <>
-                      {formatINR(mandi.latestModalPrice[selectedCrop])}
+                      {formatINR(latestModal!)}
                       <span className="text-base font-normal text-[var(--muted)]">{t.common.perQuintal}</span>
                     </>
                   ) : (
-                    <span className="text-2xl text-[var(--muted)]">No report</span>
+                    <span className="text-2xl text-[var(--muted)]">Not enough data</span>
                   )}
                 </p>
               </div>
@@ -152,7 +167,7 @@ export default function FarmerDashboardPage() {
                     : "muted"
                 }
               >
-                {mandi.pressureLabel}
+                {mandi.pressureLabel ?? (isEligible ? "Live" : "Not eligible")}
               </Badge>
             </div>
 
@@ -160,28 +175,26 @@ export default function FarmerDashboardPage() {
               <div>
                 <span className="text-[var(--muted)]">{t.farmerDash.forecast7d}</span>
                 <p className="mt-0.5 font-mono-num text-sm font-semibold text-[var(--lime)]">
-                  {formatINR(mandi.predicted7dMedian[selectedCrop])}{t.common.perQuintal}
+                  {predictedMedian !== null ? `${formatINR(predictedMedian)}${t.common.perQuintal}` : "—"}
                 </p>
               </div>
               <div>
                 <span className="text-[var(--muted)]">{t.farmerDash.arrivalsToday}</span>
                 <p className="mt-0.5 font-mono-num text-sm font-semibold">
-                  {formatIndianNumber(mandi.arrivalsTodayQ[selectedCrop])} {t.common.quintal}
+                  {latestArrivals !== null ? `${formatIndianNumber(latestArrivals)} ${t.common.quintal}` : "—"}
                 </p>
               </div>
               <div>
                 <span className="text-[var(--muted)]">{t.farmerDash.dpiDemand}</span>
                 <p className="mt-0.5 font-mono-num text-sm font-semibold text-[var(--teal)]">
-                  {mandi.dpi[selectedCrop] > 0
-                    ? `+${mandi.dpi[selectedCrop]}`
-                    : mandi.dpi[selectedCrop]}
+                  {dpiVal !== null ? (dpiVal > 0 ? `+${dpiVal}` : dpiVal) : "—"}
                 </p>
               </div>
             </div>
           </div>
 
           <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-3 text-xs">
-            <span className="text-[var(--muted)]">{mandi.dataFreshness}</span>
+            <span className="text-[var(--muted)]">{mandi.dataFreshness ?? "No recent report"}</span>
             <Link
               href="/farmer/forecast"
               className="inline-flex items-center gap-1 font-semibold text-[var(--lime)] hover:underline"
