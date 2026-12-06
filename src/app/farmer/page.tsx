@@ -33,18 +33,26 @@ export default function FarmerDashboardPage() {
 
   const mandi = mandis.find((m) => m.id === selectedMandiId) ?? mandis[0];
   const crop = CROPS.find((c) => c.id === selectedCrop) ?? CROPS[0];
+  const primaryVariety = mandi.primaryVariety?.[selectedCrop] ?? null;
+  const cropLabel = primaryVariety ? `${crop.name[lang]} (${primaryVariety})` : crop.name[lang];
   const latestModal = mandi.latestModalPrice?.[selectedCrop] ?? null;
   const latestArrivals = mandi.arrivalsTodayQ?.[selectedCrop] ?? null;
   const isEligible = mandi.eligible !== false && latestModal !== null && latestModal > 0;
   const predictedMedian = mandi.predicted7dMedian?.[selectedCrop] ?? null;
   const dpiVal = mandi.dpi?.[selectedCrop] ?? null;
+  const hasForecast = series.some((p) => p.median !== undefined && p.median !== null);
 
   const eligibleMandis = mandis.filter((m) => m.eligible !== false && (m.latestModalPrice?.[selectedCrop] ?? 0) > 0);
-  const bestMandi = [...(eligibleMandis.length > 0 ? eligibleMandis : mandis)].sort(
+  const sameVarietyMandis = primaryVariety
+    ? eligibleMandis.filter((m) => m.primaryVariety?.[selectedCrop] === primaryVariety)
+    : eligibleMandis;
+  const comparePool = sameVarietyMandis.length > 0 ? sameVarietyMandis : eligibleMandis.length > 0 ? eligibleMandis : mandis;
+  const bestMandi = [...comparePool].sort(
     (a, b) =>
-      (b.predicted7dMedian?.[selectedCrop] ?? b.latestModalPrice?.[selectedCrop] ?? 0) -
-      (a.predicted7dMedian?.[selectedCrop] ?? a.latestModalPrice?.[selectedCrop] ?? 0)
+      (b.latestModalPrice?.[selectedCrop] ?? 0) -
+      (a.latestModalPrice?.[selectedCrop] ?? 0)
   )[0];
+  const bestVariety = bestMandi?.primaryVariety?.[selectedCrop] ?? primaryVariety;
   const priceDiff =
     predictedMedian !== null && latestModal !== null ? predictedMedian - latestModal : null;
 
@@ -58,7 +66,7 @@ export default function FarmerDashboardPage() {
               {t.farmerDash.greeting}
             </h1>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              {t.farmerDash.subtitle} ({crop.name[lang]} · {mandi.name})
+              {t.farmerDash.subtitle} ({cropLabel} · {mandi.name})
             </p>
           </div>
           <div
@@ -94,7 +102,7 @@ export default function FarmerDashboardPage() {
               : "Not enough data"}
           </p>
           <p className="mt-0.5 text-xs text-[var(--muted)]">
-            {crop.name[lang]}{mandi.dataFreshness ? ` · ${mandi.dataFreshness}` : ""}
+            {cropLabel}{mandi.dataFreshness ? ` · ${mandi.dataFreshness}` : ""}
           </p>
         </Card>
         <Card>
@@ -121,7 +129,7 @@ export default function FarmerDashboardPage() {
           </p>
           <p className="mt-0.5 font-mono-num text-xs text-[var(--teal)]">
             {bestMandi.latestModalPrice?.[selectedCrop] != null
-              ? `${formatINR(bestMandi.latestModalPrice[selectedCrop]!)}${t.common.perQuintal}`
+              ? `${formatINR(bestMandi.latestModalPrice[selectedCrop]!)}${t.common.perQuintal}${bestVariety ? ` · ${bestVariety}` : ""}`
               : "Not enough data"}
           </p>
         </Card>
@@ -145,7 +153,7 @@ export default function FarmerDashboardPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="text-xs text-[var(--muted)]">
-                  {t.farmerDash.todayAt} {mandi.name} · {crop.name[lang]}
+                  {t.farmerDash.todayAt} {mandi.name} · {cropLabel}
                 </span>
                 <p className="mt-1 font-mono-num text-4xl font-bold text-[var(--text)]">
                   {isEligible ? (
@@ -208,7 +216,9 @@ export default function FarmerDashboardPage() {
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-[var(--lime)]" />
-              <h2 className="font-display text-base font-semibold">{t.farmerDash.outlook14d}</h2>
+              <h2 className="font-display text-base font-semibold">
+                {hasForecast ? t.farmerDash.outlook14d : "Recent prices"}
+              </h2>
             </div>
             <Link
               href={`/farmer/why/${mandi.id}`}

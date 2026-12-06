@@ -10,7 +10,7 @@ export interface CropInfo {
 export const CROPS: CropInfo[] = [
   {
     id: "onion",
-    name: { en: "Onion (Red)", hi: "प्याज़ (लाल)", mr: "कांदा (लाल)" },
+    name: { en: "Onion", hi: "प्याज़", mr: "कांदा" },
     unit: "₹/q",
     typicalRange: [1200, 3200],
   },
@@ -38,6 +38,7 @@ export interface MandiInfo {
   lng: number;
   eligible?: boolean;
   eligible_crops?: string[];
+  primaryVariety?: Partial<Record<CropId, string | null>>;
   latestModalPrice: Record<CropId, number>;
   predicted7dMedian: Record<CropId, number>;
   predicted7dLower: Record<CropId, number>;
@@ -104,7 +105,7 @@ export const MANDIS: MandiInfo[] = [
   },
   {
     id: "pune",
-    name: "Pune (Gultekdi)",
+    name: "Pune",
     district: "Pune",
     state: "Maharashtra",
     distanceKm: 185,
@@ -289,11 +290,11 @@ export interface TrustRow {
 export const TRUST_LEDGER_ROWS: TrustRow[] = [
   { id: "t1", mandi: "Lasalgaon", crop: "Onion (Red)", weekOf: "24 Nov 2026", predictedMedian: 2410, predictedRange: [2240, 2580], actualModal: 2450, errorPct: 1.6, inInterval: true, beatBaseline: true, status: "ML Model" },
   { id: "t2", mandi: "Pimpalgaon Baswant", crop: "Onion (Red)", weekOf: "24 Nov 2026", predictedMedian: 2490, predictedRange: [2310, 2670], actualModal: 2510, errorPct: 0.8, inInterval: true, beatBaseline: true, status: "ML Model" },
-  { id: "t3", mandi: "Pune (Gultekdi)", crop: "Tomato", weekOf: "24 Nov 2026", predictedMedian: 1890, predictedRange: [1680, 2100], actualModal: 1720, errorPct: 9.9, inInterval: true, beatBaseline: false, status: "ML Model" },
+  { id: "t3", mandi: "Pune", crop: "Tomato", weekOf: "24 Nov 2026", predictedMedian: 1890, predictedRange: [1680, 2100], actualModal: 1720, errorPct: 9.9, inInterval: true, beatBaseline: false, status: "ML Model" },
   { id: "t4", mandi: "Solapur", crop: "Onion (Red)", weekOf: "24 Nov 2026", predictedMedian: 2340, predictedRange: [2150, 2530], actualModal: 2290, errorPct: 2.2, inInterval: true, beatBaseline: true, status: "ML Model" },
   { id: "t5", mandi: "Yeola", crop: "Onion (Red)", weekOf: "24 Nov 2026", predictedMedian: 2380, predictedRange: [2160, 2600], actualModal: 2380, errorPct: 0.0, inInterval: true, beatBaseline: false, status: "Baseline Fallback" },
   { id: "t6", mandi: "Lasalgaon", crop: "Onion (Red)", weekOf: "17 Nov 2026", predictedMedian: 2280, predictedRange: [2100, 2460], actualModal: 2210, errorPct: 3.2, inInterval: true, beatBaseline: true, status: "ML Model" },
-  { id: "t7", mandi: "Pune (Gultekdi)", crop: "Onion (Red)", weekOf: "17 Nov 2026", predictedMedian: 2560, predictedRange: [2350, 2770], actualModal: 2680, errorPct: 4.5, inInterval: true, beatBaseline: true, status: "ML Model" },
+  { id: "t7", mandi: "Pune", crop: "Onion", weekOf: "17 Nov 2026", predictedMedian: 2560, predictedRange: [2350, 2770], actualModal: 2680, errorPct: 4.5, inInterval: true, beatBaseline: true, status: "ML Model" },
   { id: "t8", mandi: "Solapur", crop: "Tomato", weekOf: "17 Nov 2026", predictedMedian: 1710, predictedRange: [1520, 1900], actualModal: 1640, errorPct: 4.3, inInterval: true, beatBaseline: true, status: "ML Model" },
 ];
 

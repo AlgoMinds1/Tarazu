@@ -55,7 +55,7 @@ MANDI_CATALOG = [
     },
     {
         "id": "pune",
-        "name": "Pune (Gultekdi)",
+        "name": "Pune",
         "agmarknet_name": "APMC Pune",
         "district": "Pune",
         "state": "Maharashtra",

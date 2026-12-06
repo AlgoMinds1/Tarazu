@@ -49,6 +49,7 @@ def get_mandi_crop_snapshot(db: Session, mandi: Mandi, crop: str) -> dict:
         "latest_modal_price": latest_price.modal_price if latest_price else None,
         "latest_arrivals_q": latest_arr.arrival_quintals if latest_arr else None,
         "last_date": latest_price.date if latest_price else None,
+        "primary_variety": latest_price.variety if latest_price else None,
     }
 
 
@@ -93,6 +94,7 @@ def list_mandis(
                 "lng": m.lng,
                 "eligible": eligible,
                 "eligible_crops": m.eligible_crops,
+                "primaryVariety": {crop: snap["primary_variety"]} if eligible else {},
                 "latestModalPrice": {crop: snap["latest_modal_price"]} if eligible else {},
                 "predicted7dMedian": {},
                 "predicted7dLower": {},
