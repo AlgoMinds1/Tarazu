@@ -109,3 +109,33 @@ class Event(Base):
     crops_affected: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
     note: Mapped[str] = mapped_column(Text, nullable=False)
     source_url: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class BacktestResult(Base):
+    __tablename__ = "backtest_results"
+    __table_args__ = (
+        UniqueConstraint(
+            "run_date", "mandi_id", "crop", "target", "horizon_days", "model_name", "feature_set",
+            name="uq_backtest_natural",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_date: Mapped[date] = mapped_column(Date, nullable=False)
+    mandi_id: Mapped[str] = mapped_column(String(64), ForeignKey("mandis.id"), nullable=False)
+    crop: Mapped[str] = mapped_column(String(32), nullable=False)
+    target: Mapped[str] = mapped_column(String(32), nullable=False)
+    horizon_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    model_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    feature_set: Mapped[str] = mapped_column(String(64), nullable=False, default="none")
+    n_folds: Mapped[int] = mapped_column(Integer, nullable=False)
+    n_test_rows: Mapped[int] = mapped_column(Integer, nullable=False)
+    mae: Mapped[float | None] = mapped_column(Float, nullable=True)
+    rmse: Mapped[float | None] = mapped_column(Float, nullable=True)
+    wape: Mapped[float | None] = mapped_column(Float, nullable=True)
+    mase: Mapped[float | None] = mapped_column(Float, nullable=True)
+    unchanged_share: Mapped[float | None] = mapped_column(Float, nullable=True)
+    interval_coverage: Mapped[float | None] = mapped_column(Float, nullable=True)
+    interval_width: Mapped[float | None] = mapped_column(Float, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
