@@ -23,7 +23,7 @@ from app.ml.features import (  # noqa: E402
     WEATHER_FEATURES,
     build_mandi_crop_dataset,
 )
-from app.ml.train_eval import fit_predict_lgbm  # noqa: E402
+from app.ml.train_eval import fit_predict_lgbm, fit_predict_ridge  # noqa: E402
 from app.models import BacktestResult, Forecast, ForecastLog, Mandi  # noqa: E402
 
 HORIZONS = (7, 14)
@@ -126,14 +126,17 @@ def run_nightly(crop: str = "onion", made_on: date | None = None) -> tuple[int, 
                 a_cands = [r for r in raw_map.get((m.id, "arrivals", h), []) if r.model_name in ("naive", "ma7", "shrunk") and r.wape is not None]
                 best_a_base = min(a_cands, key=lambda r: r.wape).model_name if a_cands else "ma7"
 
-                if a_model_name == "lightgbm":
-                    fs = a_gate.feature_set if a_gate.feature_set in feature_sets else "base+weather"
+                if a_model_name == "lightgbm" or a_model_name.startswith("ridge"):
+                    fs = a_gate.feature_set if a_gate.feature_set in feature_sets else "base"
                     cols = feature_sets[fs]
                     t_col = f"target_arr_h{h}"
                     train_sub = df.loc[df[t_col].notna()].sort_values("date")
                     ma7_tr = train_sub["arr_roll_7d"].values.astype(float)
                     y_fit = np.log((np.clip(train_sub[t_col].values.astype(float), 0.0, None) + 1.0) / (np.clip(ma7_tr, 0.0, None) + 1.0))
-                    pred_res = fit_predict_lgbm(train_sub[cols], y_fit, df.iloc[[-1]][cols])[0]
+                    if a_model_name == "lightgbm":
+                        pred_res = fit_predict_lgbm(train_sub[cols], y_fit, df.iloc[[-1]][cols])[0]
+                    else:
+                        pred_res = fit_predict_ridge(train_sub[cols], y_fit, df.iloc[[-1]][cols])[0]
                     ma7_te = float(last_row["arr_roll_7d"])
                     a_median = float(np.clip((max(0.0, ma7_te) + 1.0) * np.exp(np.clip(pred_res, -3.0, 3.0)) - 1.0, 0.0, None))
                 else:
@@ -211,4 +214,6 @@ def run_nightly(crop: str = "onion", made_on: date | None = None) -> tuple[int, 
 
 
 if __name__ == "__main__":
-    run_nightly("onion")
+    crops = sys.argv[1:] if len(sys.argv) > 1 else ["onion", "tomato", "potato"]
+    for c in crops:
+        run_nightly(c)

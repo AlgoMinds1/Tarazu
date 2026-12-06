@@ -84,3 +84,15 @@ Rule: `arrival_quintals > max(5000 q, 5 * median_q)` (equivalent to `> max(500 M
 - Tomato and Potato models/nightly precompute are not yet run (pilot scope is Onion first).
 - Only ~1 year of history (`208–362` days), so `seasonal_naive` is skipped and Nashik `Unhali` mandis (`lasalgaon`, `pimpalgaon`, `yeola`) have `<10` backtest folds (`Low Confidence` → `grey` in Bhav Check).
 - Trust Ledger (`/api/v1/trust-ledger`) is not yet populated from `forecast_log` (Phase 5).
+
+
+### 5. Tomato & Potato Expansion (Phase 4 Complete)
+- **Tomato** ([backtest_tomato.md](reports/backtest_tomato.md)):
+  - **ML wins**: `pune` arrivals 7d (`ridge_arr_log_ratio`: `16.9%` vs `19.7%` shrunk, `13/17` folds) and `pune` arrivals 14d (`ridge_arr_log_ratio`: `17.3%` vs `19.0%` shrunk, `12/17` folds).
+  - **Baseline**: All 8 Tomato price targets (`16.1%–33.8%` WAPE) and `nasik`/`pimpalgaon`/`solapur` arrivals serve `baseline`.
+  - **Conformal coverage**: `71.2%–88.0%` across all 16 pairs.
+- **Potato** ([backtest_potato.md](reports/backtest_potato.md)):
+  - **ML wins**: `pune` arrivals 14d (`ridge_arr_log_ratio`: `18.6%` vs `21.7%` shrunk, `13/17` folds), `solapur` arrivals 7d (`ridge_arr_log_ratio`: `41.9%` vs `47.9%` ma7, `16/17` folds), `solapur` arrivals 14d (`lightgbm`: `43.4%` vs `45.6%` ma7, `10/17` folds).
+  - **Baseline**: All 6 Potato price targets (`4.4%–8.9%` WAPE) and `nasik`/`pune` 7d arrivals serve `baseline`.
+  - **Conformal coverage**: `73.7%–90.5%` across all 12 pairs.
+- **Nightly Precompute**: `forecasts=24` and `forecast_log=24` (`10` Onion + `8` Tomato + `6` Potato), idempotent across repeated runs.

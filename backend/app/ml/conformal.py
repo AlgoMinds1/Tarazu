@@ -24,10 +24,10 @@ from app.db import SessionLocal  # noqa: E402
 from app.ml.backtest import (  # noqa: E402
     HORIZONS,
     MIN_TRAIN_DAYS,
-    REPORT_PATH,
     STEP_DAYS,
     TARGETS,
     TEST_DAYS,
+    get_report_path,
 )
 from app.ml.baselines import predict_baselines  # noqa: E402
 from app.ml.features import (  # noqa: E402
@@ -292,12 +292,13 @@ def run_step7_and_conformal(crop: str = "onion") -> list[dict]:
     finally:
         db.close()
 
-    append_step5_7_report(final_rows)
+    append_step5_7_report(crop, final_rows)
     return final_rows
 
 
-def append_step5_7_report(final_rows: list[dict]) -> None:
-    existing = REPORT_PATH.read_text(encoding="utf-8")
+def append_step5_7_report(crop: str, final_rows: list[dict]) -> None:
+    report_path = get_report_path(crop)
+    existing = report_path.read_text(encoding="utf-8")
     marker = "\n---\n\n## Step 7 & Step 5:"
     if marker in existing:
         existing = existing.split(marker)[0]
@@ -306,7 +307,7 @@ def append_step5_7_report(final_rows: list[dict]) -> None:
         "",
         "---",
         "",
-        "## Step 7 & Step 5: Final Served Model & Rolling Split-Conformal Coverage (Onion)",
+        f"## Step 7 & Step 5: Final Served Model & Rolling Split-Conformal Coverage ({crop.title()})",
         "",
         "- **Gate rule**: Serve ML only if `ml_wape <= best_base_wape * 0.97` (≥ 3% relative lower), `folds_won > n_folds / 2`, and `n_folds >= 10` (with `max_train >= 100`). Otherwise `model_name = \"baseline\"`.",
         "- **Conformal method**: Rolling split-conformal on relative residuals `|actual - forecast| / forecast` (nominal 80%). Uses only earlier folds; pools across other mandis (same target & horizon, strictly earlier dates) when `< 30` past residuals.",
@@ -323,8 +324,8 @@ def append_step5_7_report(final_rows: list[dict]) -> None:
             f"{r['conformal_test_rows']} | {cov_s} | {w_s} | {'Yes' if r['pooled'] else 'No'} | {r['reason']} |"
         )
 
-    REPORT_PATH.write_text(existing.rstrip() + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
-    print(f"Updated {REPORT_PATH} with Step 7 & Step 5 results.")
+    report_path.write_text(existing.rstrip() + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Updated {report_path} with Step 7 & Step 5 results.")
 
 
 if __name__ == "__main__":

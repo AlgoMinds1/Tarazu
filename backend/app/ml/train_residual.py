@@ -21,11 +21,11 @@ from app.db import SessionLocal  # noqa: E402
 from app.ml.backtest import (  # noqa: E402
     HORIZONS,
     MIN_TRAIN_DAYS,
-    REPORT_PATH,
     STEP_DAYS,
     TARGETS,
     TEST_DAYS,
     compute_metrics,
+    get_report_path,
 )
 from app.ml.baselines import predict_baselines  # noqa: E402
 from app.ml.features import (  # noqa: E402
@@ -310,16 +310,18 @@ def run_step4b(crop: str = "onion") -> tuple[list[dict], list[dict], list[str]]:
     finally:
         db.close()
 
-    append_step4b_report(summary_rows, ablation_rows, event_counts_lines)
+    append_step4b_report(crop, summary_rows, ablation_rows, event_counts_lines)
     return summary_rows, ablation_rows, event_counts_lines
 
 
 def append_step4b_report(
+    crop: str,
     summary_rows: list[dict],
     ablation_rows: list[dict],
     event_counts_lines: list[str],
 ) -> None:
-    existing = REPORT_PATH.read_text(encoding="utf-8")
+    report_path = get_report_path(crop)
+    existing = report_path.read_text(encoding="utf-8") if report_path.exists() else ""
     marker = "\n---\n\n## Step 4b:"
     if marker in existing:
         existing = existing.split(marker)[0]
@@ -328,7 +330,7 @@ def append_step4b_report(
         "",
         "---",
         "",
-        "## Step 4b: Residual LightGBM, Ridge & Shrunk Baseline (Onion)",
+        f"## Step 4b: Residual LightGBM, Ridge & Shrunk Baseline ({crop.title()})",
         "",
         "### Event Flag Counts (`== 1`) per Mandi",
         *event_counts_lines,
@@ -374,8 +376,8 @@ def append_step4b_report(
             f"{fmt('lgbm_log_ratio', 'all') if target == 'price' else '—'} |"
         )
 
-    REPORT_PATH.write_text(existing.rstrip() + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
-    print(f"Updated {REPORT_PATH} with Step 4b results.")
+    report_path.write_text(existing.rstrip() + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Updated {report_path} with Step 4b results.")
 
 
 if __name__ == "__main__":

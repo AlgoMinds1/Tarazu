@@ -18,6 +18,10 @@ from app.ml.baselines import predict_baselines, seasonal_naive_available  # noqa
 from app.ml.features import build_mandi_crop_dataset  # noqa: E402
 from app.models import BacktestResult, Mandi  # noqa: E402
 
+def get_report_path(crop: str) -> Path:
+    return BACKEND_DIR / "reports" / ("backtest.md" if crop == "onion" else f"backtest_{crop}.md")
+
+
 REPORT_PATH = BACKEND_DIR / "reports" / "backtest.md"
 HORIZONS = (7, 14)
 TARGETS = ("price", "arrivals")
@@ -180,7 +184,8 @@ def run_rolling_backtest(crop: str = "onion") -> list[dict]:
 
 
 def write_markdown_report(crop: str, results: list[dict], history_notes: list[str]) -> None:
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    report_path = get_report_path(crop)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
         f"# Rolling-Origin Baseline Backtest Report ({crop.title()})",
         "",
@@ -207,8 +212,8 @@ def write_markdown_report(crop: str, results: list[dict], history_notes: list[st
             f"| {r['mandi_id']} | {r['target']} | {r['horizon_days']}d | {r['model_name']} | "
             f"{r['n_folds']} | {r['n_test_rows']} | {mae} | {rmse} | {wape} | {mase} | {unch} |"
         )
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"Saved report to {REPORT_PATH}")
+    report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Saved report to {report_path}")
 
 
 if __name__ == "__main__":
