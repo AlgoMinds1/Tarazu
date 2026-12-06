@@ -72,13 +72,13 @@ Rule: `arrival_quintals > max(5000 q, 5 * median_q)` (equivalent to `> max(500 M
 - **Prices**: `74.2%–95.8%` measured coverage across all 5 Onion mandis (`pune`: `83.5%` 7d / `80.6%` 14d; `solapur`: `86.8%` / `90.6%`; `lasalgaon`: `81.8%` / `82.1%`).
 - **Arrivals**: `79.8%–88.1%` on `pune` and `solapur`; poor coverage (`41.9%–65.3%`) on `lasalgaon`, `pimpalgaon`, and `yeola` due to `< 30` own residuals and seasonal arrival spikes.
 
-### 3. Bhav Check Thresholds (Tuned on Backtest)
-- **Green**: `offer >= fair_take_home * (1 - 0.05)` (within 5% below fair take-home; well inside 1× 7d Onion price WAPE of `7.1%–11.1%`).
-- **Amber**: `fair_take_home * (1 - 0.15) <= offer < fair_take_home * (1 - 0.05)` (5%–15% below; ~1–2× 7d WAPE, negotiate).
-- **Red**: `offer < fair_take_home * (1 - 0.15)` (>15% below fair take-home).
-- **Grey**: not eligible, `Low Confidence` (`<10` folds: `lasalgaon`, `pimpalgaon`, `yeola`), or stale (`>7` days old).
-- **Quality multipliers**: `good = 1.05`, `average = 1.00`, `poor = 0.90`.
-- **Implausible offers** (`< ₹200/q` or `> ₹15,000/q`): returns `needs_confirmation = true` instead of a verdict.
+### 3. Bhav Check Thresholds (Starting Values, Checked Against Backtest)
+- **Green**: `offer >= 95%` of `fair_take_home` (starting value; within 1× 7d Onion price WAPE of `7.1%–11.1%`).
+- **Amber**: `85% <= offer < 95%` of `fair_take_home` (starting value; ~1–2× 7d WAPE, negotiate).
+- **Red**: `offer < 85%` of `fair_take_home` (starting value).
+- **Grey**: stale data (`>7` days), not eligible, `reliability == "low"`, or `width / median >= 0.50` (Tomato lands here due to wide seasonal intervals).
+- **Quality multipliers**: `good = 1.05`, `average = 1.00`, `poor = 0.90` (note: AGMARKNET modal price ignores grade).
+- **Implausible offers** (`< 40%` or `> 250%` of today's modal price): returns `needs_confirmation = true` instead of a verdict.
 
 ### 4. Known Gaps
 - Tomato and Potato models/nightly precompute are not yet run (pilot scope is Onion first).

@@ -16,6 +16,8 @@ export default function WhyForecastPage() {
   const [tab, setTab] = useState<"local" | "global" | "errors">("local");
   const [reasons, setReasons] = useState<ShapReason[]>(SHAP_REASONS);
   const [modelLabel, setModelLabel] = useState<string | null>(null);
+  const [reliability, setReliability] = useState<string | null>(null);
+  const [sentence, setSentence] = useState<string | null>(null);
   const mandi = MANDIS.find((m) => m.id === params.id) ?? MANDIS[0];
 
   useEffect(() => {
@@ -23,9 +25,11 @@ export default function WhyForecastPage() {
       .then((res) => {
         if (res.data.shap_reasons?.length) setReasons(res.data.shap_reasons);
         setModelLabel(res.data.model_label ?? null);
+        setReliability(res.data.reliability ?? null);
+        setSentence(res.data.sentences?.[lang] ?? null);
       })
       .catch(() => {});
-  }, [params.id, selectedCrop]);
+  }, [params.id, selectedCrop, lang]);
 
   return (
     <div className="space-y-6">
@@ -33,10 +37,16 @@ export default function WhyForecastPage() {
         <Link href="/farmer/forecast" className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--lime)]">
           <ArrowLeft className="h-3.5 w-3.5" /> Forecast Studio
         </Link>
-        <div className="mt-1 flex items-center gap-2">
+        <div className="mt-1 flex flex-wrap items-center gap-2">
           <h1 className="font-display text-2xl font-bold">Why this forecast? · {mandi.name}</h1>
           {modelLabel && <Badge tone="muted">{modelLabel}</Badge>}
+          {reliability && (
+            <Badge tone={reliability === "high" ? "lime" : reliability === "medium" ? "amber" : "muted"}>
+              {reliability} reliability
+            </Badge>
+          )}
         </div>
+        {sentence && <p className="mt-2 text-sm text-[var(--text)]">{sentence}</p>}
         <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
           <Info className="h-3.5 w-3.5 text-[var(--teal)]" />
           Explains the forecast inputs, not real-world causation.

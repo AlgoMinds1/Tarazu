@@ -6,7 +6,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.ml.bhav_check import evaluate_bhav_check
+from app.ml.bhav_check import evaluate_bhav_check, format_model_label
 from app.models import Arrival, Forecast, Mandi, Price
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
@@ -110,7 +110,8 @@ def list_mandis(
                 "pressureLabel": None,
                 "reliability": fc7.reliability if (eligible and fc7) else None,
                 "model_name": fc7.model_name if (eligible and fc7) else None,
-                "model_label": ("baseline forecast" if fc7.model_name == "baseline" else fc7.model_name) if (eligible and fc7) else None,
+                "baseline_type": fc7.price_baseline_type if (eligible and fc7) else None,
+                "model_label": format_model_label(fc7.model_name, fc7.price_baseline_type) if (eligible and fc7) else None,
                 "dataFreshness": safe_fmt_date(snap["last_date"]),
                 "transportPerQ": m.transport_per_q,
                 "commissionPct": m.commission_pct,
@@ -264,11 +265,18 @@ def get_forecasts(
         "data_freshness": safe_fmt_date(fc_target.data_freshness) if fc_target else safe_fmt_date(last_date),
         "reliability": fc_target.reliability if fc_target else None,
         "model_name": fc_target.model_name if fc_target else None,
-        "model_label": ("baseline forecast" if fc_target.model_name == "baseline" else fc_target.model_name) if fc_target else None,
+        "baseline_type": fc_target.price_baseline_type if fc_target else None,
+        "model_label": format_model_label(fc_target.model_name, fc_target.price_baseline_type) if fc_target else None,
         "lower_bound": fc_target.price_lower if fc_target else None,
         "median": fc_target.price_median if fc_target else None,
         "upper_bound": fc_target.price_upper if fc_target else None,
         "arrivals_forecast": fc_target.arrivals_forecast if fc_target else None,
+        "arrivals_lower": fc_target.arrivals_lower if fc_target else None,
+        "arrivals_upper": fc_target.arrivals_upper if fc_target else None,
+        "arrivals_model_name": fc_target.arrivals_model_name if fc_target else None,
+        "arrivals_baseline_type": fc_target.arrivals_baseline_type if fc_target else None,
+        "arrivals_reliability": fc_target.arrivals_reliability if fc_target else None,
+        "arrivals_interval_reason": fc_target.arrivals_interval_reason if fc_target else None,
         "series": series,
         "shap_reasons": shap_reasons,
         "sentences": fc_target.sentences if fc_target else {},

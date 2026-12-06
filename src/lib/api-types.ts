@@ -16,13 +16,18 @@ export interface ForecastApiResponse {
   horizon: 7 | 14;
   unit: string;
   data_freshness: string;
-  reliability: MandiInfo["reliability"] | null;
+  reliability: string | null;
   model_name?: string | null;
+  baseline_type?: string | null;
   model_label?: string | null;
   lower_bound: number | null;
   median: number | null;
   upper_bound: number | null;
   arrivals_forecast?: number | null;
+  arrivals_lower?: number | null;
+  arrivals_upper?: number | null;
+  arrivals_reliability?: string | null;
+  arrivals_interval_reason?: string | null;
   series: ForecastPoint[];
   shap_reasons: ShapReason[];
   sentences?: Record<string, string>;
@@ -57,9 +62,24 @@ export interface BhavCheckResponse {
   reason_sentence: string | null;
   reliability: string | null;
   model_name?: string | null;
+  baseline_type?: string | null;
   model_label?: string | null;
+  price_lower?: number | null;
+  price_upper?: number | null;
   data_freshness: string | null;
   unit: string;
+  grade_note?: string;
+  fair_take_home?: {
+    net_inr_q: number;
+    cost_defaults: {
+      transport_per_q: number;
+      commission_pct: number;
+      handling_per_q: number;
+      shrinkage_pct: number;
+      sale_point: string;
+      quality: string;
+    };
+  } | null;
   is_mock: boolean;
 }
 

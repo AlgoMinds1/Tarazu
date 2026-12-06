@@ -1,7 +1,8 @@
 """
 Step 8: Idempotent nightly precompute job.
-Writes 7d and 14d price & arrival forecasts, conformal bounds, rule-based drivers,
-model_name, reliability, and data_freshness to `forecasts` and `forecast_log` (source='live').
+Writes 7d and 14d price & arrival forecasts, conformal bounds, reliability,
+baseline types, rule-based drivers, model_name, and data_freshness to
+`forecasts` and `forecast_log` (source='live').
 """
 import sys
 from datetime import date, timedelta
@@ -29,12 +30,28 @@ from app.models import BacktestResult, Forecast, ForecastLog, Mandi  # noqa: E40
 HORIZONS = (7, 14)
 
 
+def classify_reliability(cov: float | None, mean_width: float | None, median: float) -> tuple[str, float | None]:
+    """
+    Classify reliability from measured backtest coverage and width / median ratio:
+    - high:   0.75 <= cov <= 0.90 AND width / median < 0.25
+    - medium: 0.70 <= cov <= 0.95 AND width / median < 0.50
+    - low:    anything else
+    """
+    if cov is None or mean_width is None or median <= 0:
+        return "low", None
+    ratio = round(mean_width / median, 4)
+    if 0.75 <= cov <= 0.90 and ratio < 0.25:
+        return "high", ratio
+    if 0.70 <= cov <= 0.95 and ratio < 0.50:
+        return "medium", ratio
+    return "low", ratio
+
+
 def run_nightly(crop: str = "onion", made_on: date | None = None) -> tuple[int, int]:
     db = SessionLocal()
     made_on = made_on or date.today()
 
     try:
-        # Load latest served gate decisions from backtest_results
         latest_run = (
             db.query(BacktestResult.run_date)
             .filter(BacktestResult.crop == crop, BacktestResult.model_name.like("served_%"))
@@ -56,7 +73,6 @@ def run_nightly(crop: str = "onion", made_on: date | None = None) -> tuple[int, 
         )
         gate_map = {(r.mandi_id, r.target, r.horizon_days): r for r in gate_rows}
 
-        # Also load Step 4b raw rows to know exact baseline impl (naive/ma7/shrunk)
         raw_rows = (
             db.query(BacktestResult)
             .filter(BacktestResult.crop == crop, BacktestResult.run_date == ref_date)
@@ -109,22 +125,24 @@ def run_nightly(crop: str = "onion", made_on: date | None = None) -> tuple[int, 
                 if not p_gate or not a_gate:
                     continue
 
-                # Determine price model implementation & forecast
+                # Price forecast & reliability
                 p_model_name = p_gate.model_name.replace("served_", "")
                 p_cands = [r for r in raw_map.get((m.id, "price", h), []) if r.model_name in ("naive", "ma7", "shrunk") and r.wape is not None]
                 best_p_base = min(p_cands, key=lambda r: r.wape).model_name if p_cands else "naive"
-                p_impl = best_p_base if p_model_name == "baseline" else "lgbm_delta"
-                p_median = float(p_preds[best_p_base].iloc[-1])
+                p_baseline_type = best_p_base if p_model_name == "baseline" else None
+                p_impl = best_p_base if p_model_name == "baseline" else p_model_name
+                p_median = round(float(p_preds[best_p_base].iloc[-1]), 1)
 
                 p_half_w = float(p_gate.interval_width / 2.0) if p_gate.interval_width else round(p_median * 0.15, 1)
                 p_lower = max(0.0, round(p_median - p_half_w, 1))
                 p_upper = round(p_median + p_half_w, 1)
-                p_median = round(p_median, 1)
+                p_rel, p_ratio = classify_reliability(p_gate.interval_coverage, p_gate.interval_width, p_median)
 
-                # Determine arrivals model implementation & forecast
+                # Arrivals forecast & reliability
                 a_model_name = a_gate.model_name.replace("served_", "")
                 a_cands = [r for r in raw_map.get((m.id, "arrivals", h), []) if r.model_name in ("naive", "ma7", "shrunk") and r.wape is not None]
                 best_a_base = min(a_cands, key=lambda r: r.wape).model_name if a_cands else "ma7"
+                a_baseline_type = best_a_base if a_model_name == "baseline" else None
 
                 if a_model_name == "lightgbm" or a_model_name.startswith("ridge"):
                     fs = a_gate.feature_set if a_gate.feature_set in feature_sets else "base"
@@ -138,22 +156,20 @@ def run_nightly(crop: str = "onion", made_on: date | None = None) -> tuple[int, 
                     else:
                         pred_res = fit_predict_ridge(train_sub[cols], y_fit, df.iloc[[-1]][cols])[0]
                     ma7_te = float(last_row["arr_roll_7d"])
-                    a_median = float(np.clip((max(0.0, ma7_te) + 1.0) * np.exp(np.clip(pred_res, -3.0, 3.0)) - 1.0, 0.0, None))
+                    a_median = round(float(np.clip((max(0.0, ma7_te) + 1.0) * np.exp(np.clip(pred_res, -3.0, 3.0)) - 1.0, 0.0, None)), 1)
                 else:
-                    a_median = float(a_preds[best_a_base].iloc[-1])
+                    a_median = round(float(a_preds[best_a_base].iloc[-1]), 1)
 
-                a_half_w = float(a_gate.interval_width / 2.0) if a_gate.interval_width else round(a_median * 0.30, 1)
-                a_lower = max(0.0, round(a_median - a_half_w, 1))
-                a_upper = round(a_median + a_half_w, 1)
-                a_median = round(a_median, 1)
-
-                # Reliability label based on fold count & price WAPE
-                if p_gate.n_folds < 10:
-                    reliability = "Low Confidence"
-                elif (p_gate.wape or 1.0) <= 0.10:
-                    reliability = "High"
+                a_rel, a_ratio = classify_reliability(a_gate.interval_coverage, a_gate.interval_width, a_median)
+                if a_rel == "low":
+                    a_lower = None
+                    a_upper = None
+                    a_reason = "low reliability"
                 else:
-                    reliability = "Moderate"
+                    a_half_w = float(a_gate.interval_width / 2.0) if a_gate.interval_width else round(a_median * 0.30, 1)
+                    a_lower = max(0.0, round(a_median - a_half_w, 1))
+                    a_upper = round(a_median + a_half_w, 1)
+                    a_reason = None
 
                 expl = build_rule_drivers(db, last_row, arr_roll_14d, crop, h)
 
@@ -169,11 +185,18 @@ def run_nightly(crop: str = "onion", made_on: date | None = None) -> tuple[int, 
                     "arrivals_forecast": a_median,
                     "arrivals_lower": a_lower,
                     "arrivals_upper": a_upper,
+                    "arrivals_model_name": a_model_name,
+                    "price_baseline_type": p_baseline_type,
+                    "arrivals_baseline_type": a_baseline_type,
+                    "arrivals_reliability": a_rel,
+                    "arrivals_interval_reason": a_reason,
+                    "price_width_ratio": p_ratio,
+                    "arrivals_width_ratio": a_ratio,
                     "drivers": expl["drivers"],
                     "sentences": expl["sentences"],
                     "model_name": p_model_name,
                     "model_impl": p_impl,
-                    "reliability": reliability,
+                    "reliability": p_rel,
                     "data_freshness": data_freshness,
                 }
                 stmt_fc = insert(Forecast).values(**fc_rec).on_conflict_do_update(
@@ -207,7 +230,7 @@ def run_nightly(crop: str = "onion", made_on: date | None = None) -> tuple[int, 
         db.commit()
         fc_total = db.query(Forecast).count()
         log_total = db.query(ForecastLog).count()
-        print(f"Nightly precompute complete: {n_written} forecasts upserted | forecasts={fc_total}, forecast_log={log_total}")
+        print(f"Nightly precompute complete ({crop}): {n_written} upserted | forecasts={fc_total}, forecast_log={log_total}")
         return fc_total, log_total
     finally:
         db.close()

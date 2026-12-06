@@ -49,7 +49,12 @@ class TestBhavCheck(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         d = r.json()
         self.assertEqual(d["verdict"], "green")
-        self.assertEqual(d["model_label"], "baseline forecast")
+        self.assertEqual(d["baseline_type"], "naive")
+        self.assertEqual(d["model_label"], "baseline forecast (last reported)")
+        self.assertEqual(d["reliability"], "high")
+        self.assertIn("en", d["reasons"])
+        self.assertIn("hi", d["reasons"])
+        self.assertIn("mr", d["reasons"])
         self.assertFalse(d["is_mock"])
         self.assertFalse(d["needs_confirmation"])
         self.assertLess(elapsed, 1.0)
@@ -72,13 +77,14 @@ class TestBhavCheck(unittest.TestCase):
 
     def test_red_verdict(self):
         fair = self._get_pune_fair()
+        # 1700 is < 85% of fair (~2258) but > 40% of today's modal (2750 * 0.4 = 1100)
         r = client.post(
             "/api/v1/bhav-check",
             json={
                 "crop": "onion",
                 "mandi_id": "pune",
                 "quantity_q": 20,
-                "offer_inr_per_q": round(fair * 0.70, 0),
+                "offer_inr_per_q": round(fair * 0.75, 0),
                 "sale_point": "farm",
                 "lang": "en",
             },
@@ -86,7 +92,7 @@ class TestBhavCheck(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["verdict"], "red")
 
-    def test_grey_not_eligible_and_low_confidence(self):
+    def test_grey_not_eligible_and_low_reliability(self):
         # Not eligible: nasik + onion
         r1 = client.post(
             "/api/v1/bhav-check",
@@ -96,24 +102,33 @@ class TestBhavCheck(unittest.TestCase):
         self.assertEqual(r1.json()["verdict"], "grey")
         self.assertFalse(r1.json()["eligible"])
 
-        # Low confidence: lasalgaon + onion (< 10 folds)
+        # Low reliability / wide interval: pune + tomato
         r2 = client.post(
             "/api/v1/bhav-check",
-            json={"crop": "onion", "mandi_id": "lasalgaon", "quantity_q": 10, "offer_inr_per_q": 2500},
+            json={"crop": "tomato", "mandi_id": "pune", "quantity_q": 10, "offer_inr_per_q": 800},
         )
         self.assertEqual(r2.status_code, 200)
         self.assertEqual(r2.json()["verdict"], "grey")
-        self.assertEqual(r2.json()["reliability"], "Low Confidence")
+        self.assertEqual(r2.json()["reliability"], "low")
 
     def test_needs_confirmation(self):
-        r = client.post(
+        # Below 40% of 2750 (1100)
+        r1 = client.post(
             "/api/v1/bhav-check",
-            json={"crop": "onion", "mandi_id": "pune", "quantity_q": 10, "offer_inr_per_q": 50},
+            json={"crop": "onion", "mandi_id": "pune", "quantity_q": 10, "offer_inr_per_q": 900},
         )
-        self.assertEqual(r.status_code, 200)
-        d = r.json()
-        self.assertTrue(d["needs_confirmation"])
-        self.assertIsNone(d["verdict"])
+        self.assertEqual(r1.status_code, 200)
+        self.assertTrue(r1.json()["needs_confirmation"])
+        self.assertIsNone(r1.json()["verdict"])
+
+        # Above 250% of 2750 (6875)
+        r2 = client.post(
+            "/api/v1/bhav-check",
+            json={"crop": "onion", "mandi_id": "pune", "quantity_q": 10, "offer_inr_per_q": 7500},
+        )
+        self.assertEqual(r2.status_code, 200)
+        self.assertTrue(r2.json()["needs_confirmation"])
+        self.assertIsNone(r2.json()["verdict"])
 
 
 if __name__ == "__main__":

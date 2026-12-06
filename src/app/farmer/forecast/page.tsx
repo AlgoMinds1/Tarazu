@@ -28,7 +28,9 @@ export default function ForecastStudioPage() {
   const [series, setSeries] = useState<ForecastPoint[]>(FORECAST_SERIES_14D);
   const [reasons, setReasons] = useState(SHAP_REASONS);
   const [modelLabel, setModelLabel] = useState<string | null>(null);
+  const [reliability, setReliability] = useState<string | null>(null);
   const [arrivalsForecast, setArrivalsForecast] = useState<number | null>(null);
+  const [arrivalsReason, setArrivalsReason] = useState<string | null>(null);
 
   useEffect(() => {
     fetchMandis({ crop: selectedCrop, limit: 20 })
@@ -44,7 +46,9 @@ export default function ForecastStudioPage() {
         setSeries(res.data.series ?? []);
         if (res.data.shap_reasons?.length) setReasons(res.data.shap_reasons);
         setModelLabel(res.data.model_label ?? null);
+        setReliability(res.data.reliability ?? null);
         setArrivalsForecast(res.data.arrivals_forecast ?? null);
+        setArrivalsReason(res.data.arrivals_interval_reason ?? null);
       })
       .catch(() => {});
   }, [selectedMandiId, selectedCrop, horizon]);
@@ -55,6 +59,7 @@ export default function ForecastStudioPage() {
     series === FORECAST_SERIES_14D && horizon === 7
       ? FORECAST_SERIES_14D.slice(0, 17)
       : series;
+  const hasForecast = visibleData.some((p) => p.median !== undefined && p.median !== null);
 
   return (
     <div className="space-y-6">
@@ -130,11 +135,16 @@ export default function ForecastStudioPage() {
       {/* Full-width Fan Chart */}
       <Card>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-display text-lg font-semibold">
-              {mandi.name} · {horizon}-Day Price Forecast
+              {hasForecast ? `${mandi.name} · ${horizon}-Day Price Forecast` : `${mandi.name} · Recent prices`}
             </h2>
             {modelLabel && <Badge tone="muted">{modelLabel}</Badge>}
+            {reliability && (
+              <Badge tone={reliability === "high" ? "lime" : reliability === "medium" ? "amber" : "muted"}>
+                {reliability} reliability
+              </Badge>
+            )}
           </div>
           <button
             type="button"
@@ -167,7 +177,9 @@ export default function ForecastStudioPage() {
               : "Not enough data"}
           </p>
           <p className="mt-1 text-xs text-[var(--muted)]">
-            {mandi.arrivalsAnomalyZ?.[selectedCrop] != null
+            {arrivalsReason
+              ? `Interval hidden: ${arrivalsReason}`
+              : mandi.arrivalsAnomalyZ?.[selectedCrop] != null
               ? `Anomaly z-score: ${mandi.arrivalsAnomalyZ[selectedCrop]}σ · ${mandi.pressureLabel ?? ""}`
               : `Updated ${mandi.dataFreshness ?? "—"}`}
           </p>
@@ -179,11 +191,11 @@ export default function ForecastStudioPage() {
             <ShieldCheck className="h-4 w-4 text-[var(--lime)]" />
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <Badge tone={mandi.reliability === "High" ? "lime" : "amber"}>
-              {mandi.reliability ?? "Pending Phase 4"}
+            <Badge tone={reliability === "high" ? "lime" : reliability === "medium" ? "amber" : "muted"}>
+              {reliability ?? mandi.reliability ?? "Pending"}
             </Badge>
             <span className="font-mono-num text-sm font-semibold">
-              {mandi.reliability ? "8/10 weeks accurate" : "Actuals live · Forecast pending"}
+              {modelLabel ?? "Rolling backtest calibrated"}
             </span>
           </div>
           <div className="mt-3 flex items-center justify-between text-xs">
