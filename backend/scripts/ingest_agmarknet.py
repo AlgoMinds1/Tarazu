@@ -284,31 +284,35 @@ def main() -> None:
                         }
                     )
 
-            # Batch upsert idempotently
-            for rec in price_records:
-                stmt = insert(Price).values(**rec).on_conflict_do_update(
+            # Batch upsert idempotently (chunks of 500 for fast remote DB ingestion)
+            for i in range(0, len(price_records), 500):
+                chunk = price_records[i : i + 500]
+                stmt = insert(Price).values(chunk)
+                stmt = stmt.on_conflict_do_update(
                     constraint="uq_prices_natural",
                     set_={
-                        "min_price": rec["min_price"],
-                        "max_price": rec["max_price"],
-                        "modal_price": rec["modal_price"],
-                        "is_primary_variety": rec["is_primary_variety"],
-                        "days_since_last_report": rec["days_since_last_report"],
-                        "price_changed_flag": rec["price_changed_flag"],
+                        "min_price": stmt.excluded.min_price,
+                        "max_price": stmt.excluded.max_price,
+                        "modal_price": stmt.excluded.modal_price,
+                        "is_primary_variety": stmt.excluded.is_primary_variety,
+                        "days_since_last_report": stmt.excluded.days_since_last_report,
+                        "price_changed_flag": stmt.excluded.price_changed_flag,
                     },
                 )
                 db.execute(stmt)
 
-            for rec in arrival_records:
-                stmt = insert(Arrival).values(**rec).on_conflict_do_update(
+            for i in range(0, len(arrival_records), 500):
+                chunk = arrival_records[i : i + 500]
+                stmt = insert(Arrival).values(chunk)
+                stmt = stmt.on_conflict_do_update(
                     constraint="uq_arrivals_natural",
                     set_={
-                        "arrival_quintals": rec["arrival_quintals"],
-                        "source_value": rec["source_value"],
-                        "source_unit": rec["source_unit"],
-                        "is_primary_variety": rec["is_primary_variety"],
-                        "is_outlier": rec["is_outlier"],
-                        "days_since_last_report": rec["days_since_last_report"],
+                        "arrival_quintals": stmt.excluded.arrival_quintals,
+                        "source_value": stmt.excluded.source_value,
+                        "source_unit": stmt.excluded.source_unit,
+                        "is_primary_variety": stmt.excluded.is_primary_variety,
+                        "is_outlier": stmt.excluded.is_outlier,
+                        "days_since_last_report": stmt.excluded.days_since_last_report,
                     },
                 )
                 db.execute(stmt)
