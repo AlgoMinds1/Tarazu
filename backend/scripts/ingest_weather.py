@@ -28,8 +28,8 @@ def upsert_daily(db, mandi_id: str, daily: dict, source_label: str) -> int:
     precip = daily.get("precipitation_sum", [])
     rain = daily.get("rain_sum", [])
 
-    for i, d_str in enumerate(dates):
-        rec = {
+    records = [
+        {
             "mandi_id": mandi_id,
             "date": date.fromisoformat(d_str),
             "temp_max_c": tmax[i] if i < len(tmax) else None,
@@ -38,14 +38,18 @@ def upsert_daily(db, mandi_id: str, daily: dict, source_label: str) -> int:
             "rain_mm": rain[i] if i < len(rain) else None,
             "source": source_label,
         }
-        stmt = insert(Weather).values(**rec).on_conflict_do_update(
+        for i, d_str in enumerate(dates)
+    ]
+    if records:
+        stmt = insert(Weather).values(records)
+        stmt = stmt.on_conflict_do_update(
             constraint="uq_weather_mandi_date",
             set_={
-                "temp_max_c": rec["temp_max_c"],
-                "temp_min_c": rec["temp_min_c"],
-                "precipitation_mm": rec["precipitation_mm"],
-                "rain_mm": rec["rain_mm"],
-                "source": rec["source"],
+                "temp_max_c": stmt.excluded.temp_max_c,
+                "temp_min_c": stmt.excluded.temp_min_c,
+                "precipitation_mm": stmt.excluded.precipitation_mm,
+                "rain_mm": stmt.excluded.rain_mm,
+                "source": stmt.excluded.source,
             },
         )
         db.execute(stmt)

@@ -1,38 +1,39 @@
-# MandiMind Backend (Phase 3)
+# MandiMind Backend (FastAPI + Supabase PostgreSQL)
 
-FastAPI + PostgreSQL 18 + Alembic backend for MandiMind (`Tarazu/backend`).
+FastAPI + PostgreSQL (Supabase Session Pooler) + Alembic backend in `Tarazu/backend`.
 
-## Prerequisites
-- Python 3.12+
-- PostgreSQL 18 running on `localhost:5432` with database `mandimind`
-- `backend/.env` containing `DATABASE_URL=postgresql://postgres:<password>@localhost:5432/mandimind`
+## Teammate Setup
+1. **Clone the repository** and enter `Tarazu/backend`:
+   ```powershell
+   cd Tarazu\backend
+   ```
+2. **Create and activate the virtual environment**, then install dependencies:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
+3. **Configure `backend/.env`**:
+   - Copy `.env.example` to `.env` and paste the shared Supabase Session pooler `DATABASE_URL` (with `?sslmode=require`).
+   - **Important**: `DATABASE_URL` is shared privately with teammates and **never committed** (`backend/.env` is in `.gitignore`).
+4. **Run FastAPI (Port 8000)**:
+   ```powershell
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+   ```
+   API docs: http://localhost:8000/docs
 
-## Setup & Migrations
+## Migrations & Idempotent Jobs (Maintainers)
 ```powershell
-cd c:\Users\Anil\Desktop\Projects\MandiMind\Tarazu\backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python -m alembic upgrade head
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe scripts\ingest_agmarknet.py
+.\.venv\Scripts\python.exe scripts\ingest_weather.py
+.\.venv\Scripts\python.exe scripts\ingest_events.py
+.\.venv\Scripts\python.exe scripts\run_nightly.py
 ```
-
-## Idempotent Data Ingestion
-```powershell
-python scripts\ingest_agmarknet.py
-python scripts\ingest_weather.py
-python scripts\ingest_events.py
-python scripts\verify_counts.py
-```
-
-## Run Backend (Port 8000)
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-API docs: http://localhost:8000/docs
 
 ## Run Frontend (Port 3000)
 Ensure `Tarazu/.env.local` has `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`, then:
 ```powershell
-cd c:\Users\Anil\Desktop\Projects\MandiMind\Tarazu
+cd ..
 npm run dev
 ```
