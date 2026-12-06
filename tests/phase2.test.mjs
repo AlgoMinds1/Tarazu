@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseBhavUtterance } from "../src/lib/bhav-parser.ts";
-import { calculateTakeHome, evaluateVerdict } from "../src/lib/take-home.ts";
+import { parseBhavUtterance } from "../src/lib/bhav-parser.js";
+import { calculateTakeHome, evaluateVerdict } from "../src/lib/take-home.js";
 
 const SCRIPTED_PHRASES = [
   // English (10)
