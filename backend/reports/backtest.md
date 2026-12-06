@@ -183,3 +183,33 @@
 | yeola | arrivals | 14d | 77.9% | 69.4% | 42.6% | 43.9% | 42.6% | 43.9% | 44.3% | — |
 | yeola | price | 7d | 14.0% | 13.7% | 13.1% | 13.0% | 13.1% | 13.0% | 13.1% | 15.4% |
 | yeola | price | 14d | 21.1% | 24.3% | 14.3% | 14.5% | 14.3% | 14.5% | 14.6% | 22.3% |
+
+---
+
+## Step 7 & Step 5: Final Served Model & Rolling Split-Conformal Coverage (Onion)
+
+- **Gate rule**: Serve ML only if `ml_wape <= best_base_wape * 0.97` (≥ 3% relative lower), `folds_won > n_folds / 2`, and `n_folds >= 10` (with `max_train >= 100`). Otherwise `model_name = "baseline"`.
+- **Conformal method**: Rolling split-conformal on relative residuals `|actual - forecast| / forecast` (nominal 80%). Uses only earlier folds; pools across other mandis (same target & horizon, strictly earlier dates) when `< 30` past residuals.
+
+| Mandi | Target | Horizon | Served `model_name` | Implementation | WAPE | MAE | Conformal Test Rows | Measured Coverage (80% target) | Mean Width | Pooled? | Gate Reason |
+| :--- | :--- | ---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: | :---: | :--- |
+| lasalgaon | arrivals | 7d | `baseline` | naive | 25.6% | 967.94 | 44 | 59.1% | 2887.3 | Yes | Low confidence (6 folds); using naive |
+| lasalgaon | arrivals | 14d | `baseline` | shrunk | 45.5% | 1641.98 | 39 | 51.3% | 3505.9 | Yes | Low confidence (6 folds); using shrunk |
+| lasalgaon | price | 7d | `baseline` | shrunk | 8.2% | 324.91 | 44 | 81.8% | 1332.9 | Yes | Low confidence (6 folds); using shrunk |
+| lasalgaon | price | 14d | `baseline` | shrunk | 9.6% | 374.60 | 39 | 82.1% | 1874.3 | Yes | Low confidence (6 folds); using shrunk |
+| pimpalgaon | arrivals | 7d | `baseline` | naive | 32.4% | 2468.53 | 49 | 65.3% | 5733.1 | Yes | Low confidence (7 folds); using naive |
+| pimpalgaon | arrivals | 14d | `baseline` | ma7 | 48.4% | 3580.56 | 43 | 44.2% | 7195.1 | Yes | Low confidence (6 folds); using ma7 |
+| pimpalgaon | price | 7d | `baseline` | naive | 7.4% | 299.00 | 49 | 79.6% | 1375.9 | Yes | Low confidence (7 folds); using naive |
+| pimpalgaon | price | 14d | `baseline` | shrunk | 8.6% | 348.60 | 43 | 81.4% | 1823.3 | Yes | Low confidence (6 folds); using shrunk |
+| pune | arrivals | 7d | `lightgbm` | lgbm_arr_log_ratio | 20.7% | 2048.50 | 133 | 86.5% | 7980.7 | Yes | Beat shrunk by 4.0% (10/17 folds) |
+| pune | arrivals | 14d | `baseline` | ma7 | 21.6% | 2088.02 | 129 | 79.8% | 6556.8 | Yes | ML did not beat ma7 by >=3% rel; using ma7 |
+| pune | price | 7d | `baseline` | naive | 7.1% | 140.14 | 133 | 83.5% | 681.3 | Yes | ML did not beat naive by >=3% rel; using naive |
+| pune | price | 14d | `baseline` | naive | 11.4% | 230.07 | 129 | 80.6% | 1039.5 | Yes | ML did not beat naive by >=3% rel; using naive |
+| solapur | arrivals | 7d | `baseline` | shrunk | 27.1% | 5305.20 | 151 | 88.1% | 20188.1 | Yes | ML did not beat shrunk by >=3% rel; using shrunk |
+| solapur | arrivals | 14d | `baseline` | ma7 | 29.7% | 5781.44 | 149 | 79.9% | 18446.2 | Yes | ML did not beat ma7 by >=3% rel; using ma7 |
+| solapur | price | 7d | `baseline` | naive | 10.8% | 212.96 | 151 | 86.8% | 918.1 | Yes | ML did not beat naive by >=3% rel; using naive |
+| solapur | price | 14d | `baseline` | naive | 15.1% | 307.86 | 149 | 90.6% | 1662.2 | Yes | ML did not beat naive by >=3% rel; using naive |
+| yeola | arrivals | 7d | `baseline` | shrunk | 39.4% | 1202.73 | 31 | 41.9% | 2183.2 | Yes | Low confidence (5 folds); using shrunk |
+| yeola | arrivals | 14d | `baseline` | ma7 | 44.7% | 1381.92 | 24 | 45.8% | 2546.9 | Yes | Low confidence (6 folds); using ma7 |
+| yeola | price | 7d | `baseline` | ma7 | 11.1% | 403.35 | 31 | 74.2% | 1361.5 | Yes | Low confidence (5 folds); using ma7 |
+| yeola | price | 14d | `baseline` | shrunk | 10.3% | 371.73 | 24 | 95.8% | 1978.9 | Yes | Low confidence (6 folds); using shrunk |

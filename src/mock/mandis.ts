@@ -39,6 +39,8 @@ export interface MandiInfo {
   eligible?: boolean;
   eligible_crops?: string[];
   primaryVariety?: Partial<Record<CropId, string | null>>;
+  model_name?: string | null;
+  model_label?: string | null;
   latestModalPrice: Record<CropId, number>;
   predicted7dMedian: Record<CropId, number>;
   predicted7dLower: Record<CropId, number>;

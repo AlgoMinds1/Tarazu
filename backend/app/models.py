@@ -139,3 +139,53 @@ class BacktestResult(Base):
     interval_width: Mapped[float | None] = mapped_column(Float, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Forecast(Base):
+    __tablename__ = "forecasts"
+    __table_args__ = (
+        UniqueConstraint("mandi_id", "crop", "horizon_days", "made_on", name="uq_forecasts_natural"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mandi_id: Mapped[str] = mapped_column(String(64), ForeignKey("mandis.id"), nullable=False, index=True)
+    crop: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    horizon_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    made_on: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    variety: Mapped[str] = mapped_column(String(64), nullable=False)
+    price_lower: Mapped[float] = mapped_column(Float, nullable=False)
+    price_median: Mapped[float] = mapped_column(Float, nullable=False)
+    price_upper: Mapped[float] = mapped_column(Float, nullable=False)
+    arrivals_forecast: Mapped[float] = mapped_column(Float, nullable=False)
+    arrivals_lower: Mapped[float] = mapped_column(Float, nullable=False)
+    arrivals_upper: Mapped[float] = mapped_column(Float, nullable=False)
+    drivers: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    sentences: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    model_name: Mapped[str] = mapped_column(String(32), nullable=False)
+    model_impl: Mapped[str] = mapped_column(String(64), nullable=False)
+    reliability: Mapped[str] = mapped_column(String(32), nullable=False)
+    data_freshness: Mapped[date] = mapped_column(Date, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ForecastLog(Base):
+    __tablename__ = "forecast_log"
+    __table_args__ = (
+        UniqueConstraint("mandi_id", "crop", "horizon_days", "made_on", "source", name="uq_forecast_log_natural"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    mandi_id: Mapped[str] = mapped_column(String(64), ForeignKey("mandis.id"), nullable=False)
+    crop: Mapped[str] = mapped_column(String(32), nullable=False)
+    horizon_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    made_on: Mapped[date] = mapped_column(Date, nullable=False)
+    target_date: Mapped[date] = mapped_column(Date, nullable=False)
+    source: Mapped[str] = mapped_column(String(32), nullable=False, default="live")
+    variety: Mapped[str] = mapped_column(String(64), nullable=False)
+    price_lower: Mapped[float] = mapped_column(Float, nullable=False)
+    price_median: Mapped[float] = mapped_column(Float, nullable=False)
+    price_upper: Mapped[float] = mapped_column(Float, nullable=False)
+    arrivals_forecast: Mapped[float] = mapped_column(Float, nullable=False)
+    model_name: Mapped[str] = mapped_column(String(32), nullable=False)
+    data_freshness: Mapped[date] = mapped_column(Date, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

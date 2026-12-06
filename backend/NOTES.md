@@ -55,3 +55,32 @@ Rule: `arrival_quintals > max(5000 q, 5 * median_q)` (equivalent to `> max(500 M
 - Phase 4 ML forecasts, CQR intervals, SHAP explanations, and `/api/v1/bhav-check` verdicts are not yet trained (`bhav-check` returns `status: "unavailable until models are ready"`).
 - `yeola` onion primary variety (`Unhali`) last reported on `2026-11-30` (30 Nov 2026); `pune` onion last reported on `2026-12-04`.
 - Missing reporting days are preserved as gaps (`days_since_last_report`), never forward-filled.
+
+
+---
+
+## Phase 4 — Models, Conformal Coverage & Bhav Check Notes
+
+### 1. What Beat the Baseline vs What Did Not (Onion Pilot)
+- **Beat baseline (≥3% rel WAPE reduction, >50% folds, ≥10 folds)**:
+  - `pune` arrivals 7d: `lgbm_arr_log_ratio(base+weather)` = `20.7%` WAPE vs `shrunk` `21.5%` (won `10/17` folds) → `model_name = "lightgbm"`.
+- **Did not beat baseline (or low confidence `<10` folds)**:
+  - All 10 Onion price targets (`lasalgaon`, `pimpalgaon`, `pune`, `solapur`, `yeola` at 7d & 14d) and 9/10 arrival targets serve `model_name = "baseline"` (`naive`, `ma7`, or `shrunk`).
+  - `pune` arrivals 14d (`21.1%` vs `ma7` `21.6%`, `2.3%` rel) fell short of the 3% threshold and serves `baseline` (`ma7`).
+
+### 2. Measured Conformal Interval Coverage (Nominal 80%)
+- **Prices**: `74.2%–95.8%` measured coverage across all 5 Onion mandis (`pune`: `83.5%` 7d / `80.6%` 14d; `solapur`: `86.8%` / `90.6%`; `lasalgaon`: `81.8%` / `82.1%`).
+- **Arrivals**: `79.8%–88.1%` on `pune` and `solapur`; poor coverage (`41.9%–65.3%`) on `lasalgaon`, `pimpalgaon`, and `yeola` due to `< 30` own residuals and seasonal arrival spikes.
+
+### 3. Bhav Check Thresholds (Tuned on Backtest)
+- **Green**: `offer >= fair_take_home * (1 - 0.05)` (within 5% below fair take-home; well inside 1× 7d Onion price WAPE of `7.1%–11.1%`).
+- **Amber**: `fair_take_home * (1 - 0.15) <= offer < fair_take_home * (1 - 0.05)` (5%–15% below; ~1–2× 7d WAPE, negotiate).
+- **Red**: `offer < fair_take_home * (1 - 0.15)` (>15% below fair take-home).
+- **Grey**: not eligible, `Low Confidence` (`<10` folds: `lasalgaon`, `pimpalgaon`, `yeola`), or stale (`>7` days old).
+- **Quality multipliers**: `good = 1.05`, `average = 1.00`, `poor = 0.90`.
+- **Implausible offers** (`< ₹200/q` or `> ₹15,000/q`): returns `needs_confirmation = true` instead of a verdict.
+
+### 4. Known Gaps
+- Tomato and Potato models/nightly precompute are not yet run (pilot scope is Onion first).
+- Only ~1 year of history (`208–362` days), so `seasonal_naive` is skipped and Nashik `Unhali` mandis (`lasalgaon`, `pimpalgaon`, `yeola`) have `<10` backtest folds (`Low Confidence` → `grey` in Bhav Check).
+- Trust Ledger (`/api/v1/trust-ledger`) is not yet populated from `forecast_log` (Phase 5).

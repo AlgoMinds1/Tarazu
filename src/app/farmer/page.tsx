@@ -117,9 +117,9 @@ export default function FarmerDashboardPage() {
               ? `Try ${bestMandi.name}`
               : priceDiff === null
               ? "Models pending (Phase 4)"
-              : priceDiff >= 0
-              ? `+${formatINR(priceDiff)}${t.common.perQuintal} ${t.farmerDash.rising}`
-              : `${formatINR(priceDiff)}${t.common.perQuintal} ${t.farmerDash.softening}`}
+              : `${priceDiff >= 0 ? "+" : ""}${formatINR(priceDiff)}${t.common.perQuintal} ${
+                  priceDiff >= 0 ? t.farmerDash.rising : t.farmerDash.softening
+                }${mandi.model_label ? ` · ${mandi.model_label}` : ""}`}
           </p>
         </Card>
         <Card>

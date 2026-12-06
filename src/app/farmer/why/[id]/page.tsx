@@ -1,19 +1,31 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Info } from "lucide-react";
 import { Badge, Card } from "@/components/ui/Card";
 import { useApp } from "@/context/AppContext";
-import { MANDIS, SHAP_REASONS, TRUST_LEDGER_ROWS } from "@/mock/mandis";
+import { fetchForecast } from "@/lib/api-client";
+import { MANDIS, SHAP_REASONS, TRUST_LEDGER_ROWS, type ShapReason } from "@/mock/mandis";
 import { formatINR } from "@/lib/utils";
 
 export default function WhyForecastPage() {
   const params = useParams<{ id: string }>();
-  const { lang } = useApp();
+  const { lang, selectedCrop } = useApp();
   const [tab, setTab] = useState<"local" | "global" | "errors">("local");
+  const [reasons, setReasons] = useState<ShapReason[]>(SHAP_REASONS);
+  const [modelLabel, setModelLabel] = useState<string | null>(null);
   const mandi = MANDIS.find((m) => m.id === params.id) ?? MANDIS[0];
+
+  useEffect(() => {
+    fetchForecast(params.id, selectedCrop, 14)
+      .then((res) => {
+        if (res.data.shap_reasons?.length) setReasons(res.data.shap_reasons);
+        setModelLabel(res.data.model_label ?? null);
+      })
+      .catch(() => {});
+  }, [params.id, selectedCrop]);
 
   return (
     <div className="space-y-6">
@@ -21,10 +33,13 @@ export default function WhyForecastPage() {
         <Link href="/farmer/forecast" className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--lime)]">
           <ArrowLeft className="h-3.5 w-3.5" /> Forecast Studio
         </Link>
-        <h1 className="mt-1 font-display text-2xl font-bold">Why this forecast? · {mandi.name}</h1>
+        <div className="mt-1 flex items-center gap-2">
+          <h1 className="font-display text-2xl font-bold">Why this forecast? · {mandi.name}</h1>
+          {modelLabel && <Badge tone="muted">{modelLabel}</Badge>}
+        </div>
         <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
           <Info className="h-3.5 w-3.5 text-[var(--teal)]" />
-          SHAP explains what moved the LightGBM model output, not real-world causation.
+          Explains the forecast inputs, not real-world causation.
         </p>
       </div>
 
@@ -45,18 +60,18 @@ export default function WhyForecastPage() {
 
       {tab === "local" && (
         <div className="space-y-3">
-          {SHAP_REASONS.map((r) => (
+          {reasons.map((r) => (
             <Card key={r.feature} className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-sm">{r.feature}</span>
                 <Badge tone={r.direction === "up" ? "lime" : "coral"}>
-                  {r.impactRs > 0 ? `+${formatINR(r.impactRs)}` : formatINR(r.impactRs)}/q
+                  {r.impactRs > 0 ? `+${r.impactRs}` : r.impactRs}
                 </Badge>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg)]">
                 <div
                   className={`h-full rounded-full ${r.direction === "up" ? "bg-[var(--lime)]" : "bg-[var(--coral)]"}`}
-                  style={{ width: `${Math.min(100, Math.abs(r.impactRs) / 1.6)}%` }}
+                  style={{ width: `${Math.min(100, Math.abs(r.impactRs) / 2)}%` }}
                 />
               </div>
               <p className="text-xs text-[var(--muted)]">{r.explanation[lang]}</p>

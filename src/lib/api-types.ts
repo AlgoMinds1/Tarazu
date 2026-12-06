@@ -16,12 +16,16 @@ export interface ForecastApiResponse {
   horizon: 7 | 14;
   unit: string;
   data_freshness: string;
-  reliability: MandiInfo["reliability"];
-  lower_bound: number;
-  median: number;
-  upper_bound: number;
+  reliability: MandiInfo["reliability"] | null;
+  model_name?: string | null;
+  model_label?: string | null;
+  lower_bound: number | null;
+  median: number | null;
+  upper_bound: number | null;
+  arrivals_forecast?: number | null;
   series: ForecastPoint[];
   shap_reasons: ShapReason[];
+  sentences?: Record<string, string>;
   is_mock: boolean;
 }
 
@@ -32,23 +36,29 @@ export interface BhavCheckRequest {
   offer_inr_per_q: number;
   sale_point: "farm" | "mandi";
   lang: "en" | "hi" | "mr";
+  quality?: "good" | "average" | "poor";
 }
 
 export type VerdictCode = "green" | "amber" | "red" | "grey";
 
 export interface BhavCheckResponse {
-  verdict: VerdictCode;
-  verdict_label: string;
-  fair_take_home_inr_q: number;
-  gap_inr_q: number;
-  gap_total_inr: number;
-  best_mandi_id: string;
-  best_mandi_name: string;
-  best_mandi_distance_km: number;
-  wait_advice: string;
-  reason_sentence: string;
-  reliability: MandiInfo["reliability"];
-  data_freshness: string;
+  eligible?: boolean;
+  needs_confirmation?: boolean;
+  confirmation_message?: string;
+  verdict: VerdictCode | null;
+  verdict_label: string | null;
+  fair_take_home_inr_q: number | null;
+  gap_inr_q: number | null;
+  gap_total_inr: number | null;
+  best_mandi_id: string | null;
+  best_mandi_name: string | null;
+  best_mandi_distance_km: number | null;
+  wait_advice: string | null;
+  reason_sentence: string | null;
+  reliability: string | null;
+  model_name?: string | null;
+  model_label?: string | null;
+  data_freshness: string | null;
   unit: string;
   is_mock: boolean;
 }

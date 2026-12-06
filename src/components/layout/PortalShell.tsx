@@ -127,9 +127,12 @@ export function PortalShell({
 
   const hideSampleRibbon =
     pathname === "/farmer" ||
+    pathname === "/farmer/forecast" ||
+    pathname === "/farmer/bhav-check" ||
     pathname === "/farmer/explorer" ||
     pathname === "/farmer/compare" ||
-    pathname.startsWith("/farmer/mandi/");
+    pathname.startsWith("/farmer/mandi/") ||
+    pathname.startsWith("/farmer/why/");
 
   return (
     <div className="flex min-h-[100dvh] flex-col">

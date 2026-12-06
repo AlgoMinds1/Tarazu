@@ -26,6 +26,9 @@ export default function ForecastStudioPage() {
   const [whyOpen, setWhyOpen] = useState(false);
   const [mandis, setMandis] = useState<MandiInfo[]>(MANDIS);
   const [series, setSeries] = useState<ForecastPoint[]>(FORECAST_SERIES_14D);
+  const [reasons, setReasons] = useState(SHAP_REASONS);
+  const [modelLabel, setModelLabel] = useState<string | null>(null);
+  const [arrivalsForecast, setArrivalsForecast] = useState<number | null>(null);
 
   useEffect(() => {
     fetchMandis({ crop: selectedCrop, limit: 20 })
@@ -39,6 +42,9 @@ export default function ForecastStudioPage() {
     fetchForecast(selectedMandiId, selectedCrop, horizon)
       .then((res) => {
         setSeries(res.data.series ?? []);
+        if (res.data.shap_reasons?.length) setReasons(res.data.shap_reasons);
+        setModelLabel(res.data.model_label ?? null);
+        setArrivalsForecast(res.data.arrivals_forecast ?? null);
       })
       .catch(() => {});
   }, [selectedMandiId, selectedCrop, horizon]);
@@ -124,9 +130,12 @@ export default function ForecastStudioPage() {
       {/* Full-width Fan Chart */}
       <Card>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-semibold">
-            {mandi.name} · {horizon}-Day Price Forecast
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-lg font-semibold">
+              {mandi.name} · {horizon}-Day Price Forecast
+            </h2>
+            {modelLabel && <Badge tone="muted">{modelLabel}</Badge>}
+          </div>
           <button
             type="button"
             onClick={() => setWhyOpen(true)}
@@ -153,8 +162,8 @@ export default function ForecastStudioPage() {
             <Truck className="h-4 w-4 text-[var(--teal)]" />
           </div>
           <p className="mt-2 font-mono-num text-2xl font-bold">
-            {isEligible && mandi.arrivalsTodayQ?.[selectedCrop] != null
-              ? `${formatIndianNumber(mandi.arrivalsTodayQ[selectedCrop]!)} q`
+            {isEligible && (arrivalsForecast ?? mandi.arrivalsTodayQ?.[selectedCrop]) != null
+              ? `${formatIndianNumber((arrivalsForecast ?? mandi.arrivalsTodayQ[selectedCrop])!)} q`
               : "Not enough data"}
           </p>
           <p className="mt-1 text-xs text-[var(--muted)]">
@@ -190,7 +199,7 @@ export default function ForecastStudioPage() {
         open={whyOpen}
         onClose={() => setWhyOpen(false)}
         title="Why this forecast?"
-        subtitle="Top SHAP model drivers (explains model output, not causation)"
+        subtitle="Forecast input drivers (explains forecast inputs, not real-world causation)"
         footer={
           <Link href={`/farmer/why/${mandi.id}`} className="btn-primary w-full text-xs">
             Open full Why page
@@ -198,7 +207,7 @@ export default function ForecastStudioPage() {
         }
       >
         <div className="space-y-3">
-          {SHAP_REASONS.map((r) => (
+          {reasons.map((r) => (
             <div key={r.feature} className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold">{r.feature}</span>
@@ -207,7 +216,7 @@ export default function ForecastStudioPage() {
                     r.direction === "up" ? "text-[var(--lime)]" : "text-[var(--coral)]"
                   }`}
                 >
-                  {r.impactRs > 0 ? `+${formatINR(r.impactRs)}` : formatINR(r.impactRs)}/q
+                  {r.impactRs > 0 ? `+${r.impactRs}` : r.impactRs}
                 </span>
               </div>
               <p className="mt-1 text-xs text-[var(--muted)]">{r.explanation[lang]}</p>
