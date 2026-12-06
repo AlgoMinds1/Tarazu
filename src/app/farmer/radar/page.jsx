@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft, Radar } from "lucide-react";
 import { Badge, Card } from "@/components/ui/Card";
@@ -7,16 +8,20 @@ import { Drawer } from "@/components/ui/Drawer";
 import { useApp } from "@/context/AppContext";
 import { MANDIS } from "@/mock/mandis";
 import { formatIndianNumber } from "@/lib/utils";
-const NODE_POS = {
-    lasalgaon: { x: 240, y: 120 },
-    pimpalgaon: { x: 175, y: 105 },
-    yeola: { x: 300, y: 135 },
-    pune: { x: 215, y: 235 },
-    solapur: { x: 430, y: 295 },
-};
+
+const MandiPulseMap = dynamic(() => import("@/components/map/MandiPulseMap"), {
+    ssr: false,
+    loading: () => (
+        <div className="flex h-[340px] w-full items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs text-[var(--muted)]">
+            Loading Maharashtra map…
+        </div>
+    ),
+});
+
 export default function GlutRadarPage() {
     const { selectedCrop } = useApp();
     const [drawerMandi, setDrawerMandi] = useState(null);
+    const glutCount = MANDIS.filter((m) => (m.arrivalsAnomalyZ[selectedCrop] ?? 0) >= 1.8).length;
     return (<div className="space-y-6">
       <div>
         <Link href="/farmer" className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--lime)]">
@@ -36,26 +41,11 @@ export default function GlutRadarPage() {
               <Radar className="h-4 w-4 text-[var(--lime)]"/>
               Maharashtra Mandi Arrival Pulse
             </span>
-            <Badge tone="coral">2 Glut Clusters</Badge>
+            <Badge tone={glutCount > 0 ? "coral" : "lime"}>
+              {glutCount} Glut {glutCount === 1 ? "Cluster" : "Clusters"}
+            </Badge>
           </div>
-          <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
-            <svg viewBox="0 0 600 360" className="w-full h-[320px]">
-              <path d="M110 80 L280 65 L480 120 L510 260 L380 330 L170 310 L90 190 Z" fill="var(--surface)" stroke="var(--line-strong)" strokeWidth="1.5"/>
-              {MANDIS.map((m) => {
-            const pos = NODE_POS[m.id] ?? { x: 200, y: 200 };
-            const z = m.arrivalsAnomalyZ[selectedCrop];
-            const isGlut = z >= 1.8;
-            const color = isGlut ? "var(--coral)" : z <= -0.3 ? "var(--lime)" : "var(--teal)";
-            return (<g key={m.id} onClick={() => setDrawerMandi(m)} className="cursor-pointer">
-                    <circle cx={pos.x} cy={pos.y} r={isGlut ? 24 : 16} fill={color} fillOpacity="0.16"/>
-                    <circle cx={pos.x} cy={pos.y} r={7} fill={color}/>
-                    <text x={pos.x + 12} y={pos.y + 4} fill="var(--text)" fontSize="12" fontWeight="600">
-                      {m.name} ({z > 0 ? `+${z}` : z}σ)
-                    </text>
-                  </g>);
-        })}
-            </svg>
-          </div>
+          <MandiPulseMap mandis={MANDIS} selectedCrop={selectedCrop} onSelectMandi={setDrawerMandi}/>
         </Card>
 
         {/* Cluster list 4 columns */}
