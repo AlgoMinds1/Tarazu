@@ -31,7 +31,7 @@ function ExplorerInner() {
     setLoading(true);
     setError(false);
     try {
-      const res = await fetchMandis({ q: query, page, limit: 20 });
+      const res = await fetchMandis({ crop: selectedCrop, q: query, page, limit: 20 });
       setItems(res.data.items);
       setTotal(res.data.total);
       setOffline(res.fromOfflineCache);
@@ -45,7 +45,7 @@ function ExplorerInner() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, page]);
+  }, [selectedCrop, query, page]);
 
   const updateParams = (nextQ: string, nextPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -110,27 +110,39 @@ function ExplorerInner() {
                 </tr>
               </thead>
               <tbody>
-                {items.map((m) => (
-                  <tr
-                    key={m.id}
-                    onClick={() => setDrawerMandi(m)}
-                    className="table-row-interactive border-b border-[var(--line)] last:border-0"
-                  >
-                    <td className="py-3 pl-3 pr-4 font-medium">{m.name}</td>
-                    <td className="py-3 pr-4 text-[var(--muted)]">{m.district}</td>
-                    <td className="py-3 pr-4 font-mono-num">{formatINR(m.latestModalPrice[selectedCrop])}/q</td>
-                    <td className="py-3 pr-4 font-mono-num text-[var(--lime)]">{formatINR(m.predicted7dMedian[selectedCrop])}/q</td>
-                    <td className="py-3 pr-4 font-mono-num">{formatIndianNumber(m.arrivalsTodayQ[selectedCrop])} q</td>
-                    <td className="py-3 pr-4">
-                      <Badge tone={m.pressureLabel === "Demand Pull" ? "lime" : m.pressureLabel === "Supply Glut" ? "coral" : "muted"}>
-                        {m.pressureLabel}
-                      </Badge>
-                    </td>
-                    <td className="py-3 text-right">
-                      <ChevronRight className="row-chevron inline h-4 w-4 text-[var(--muted)]" />
-                    </td>
-                  </tr>
-                ))}
+                {items.map((m) => {
+                  const isElig = m.eligible !== false && m.latestModalPrice?.[selectedCrop] != null;
+                  const modal = m.latestModalPrice?.[selectedCrop];
+                  const pred = m.predicted7dMedian?.[selectedCrop];
+                  const arr = m.arrivalsTodayQ?.[selectedCrop];
+                  return (
+                    <tr
+                      key={m.id}
+                      onClick={() => setDrawerMandi(m)}
+                      className="table-row-interactive border-b border-[var(--line)] last:border-0"
+                    >
+                      <td className="py-3 pl-3 pr-4 font-medium">{m.name}</td>
+                      <td className="py-3 pr-4 text-[var(--muted)]">{m.district}</td>
+                      <td className="py-3 pr-4 font-mono-num">
+                        {isElig && modal != null ? `${formatINR(modal)}/q` : <span className="text-[var(--muted)]">Not enough data</span>}
+                      </td>
+                      <td className="py-3 pr-4 font-mono-num text-[var(--lime)]">
+                        {isElig && pred != null ? `${formatINR(pred)}/q` : "—"}
+                      </td>
+                      <td className="py-3 pr-4 font-mono-num">
+                        {isElig && arr != null ? `${formatIndianNumber(arr)} q` : "—"}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <Badge tone={!isElig ? "muted" : m.pressureLabel === "Demand Pull" ? "lime" : m.pressureLabel === "Supply Glut" ? "coral" : "muted"}>
+                          {isElig ? (m.pressureLabel ?? "Live") : "Not enough data"}
+                        </Badge>
+                      </td>
+                      <td className="py-3 text-right">
+                        <ChevronRight className="row-chevron inline h-4 w-4 text-[var(--muted)]" />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -157,7 +169,10 @@ function ExplorerInner() {
       >
         {drawerMandi && (
           <p className="text-sm text-[var(--muted)]">
-            {drawerMandi.district} · Latest modal {formatINR(drawerMandi.latestModalPrice[selectedCrop])}/q · Freshness {drawerMandi.dataFreshness}.
+            {drawerMandi.district} ·{" "}
+            {drawerMandi.eligible !== false && drawerMandi.latestModalPrice?.[selectedCrop] != null
+              ? `Latest modal ${formatINR(drawerMandi.latestModalPrice[selectedCrop]!)}/q · Freshness ${drawerMandi.dataFreshness ?? "—"}.`
+              : "Not enough data for this crop."}
           </p>
         )}
       </Drawer>

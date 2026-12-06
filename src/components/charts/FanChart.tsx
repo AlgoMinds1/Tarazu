@@ -30,11 +30,22 @@ export function FanChart({
   } = useMemo(() => {
     const vals: number[] = [];
     data.forEach((d) => {
-      if (d.actual !== undefined) vals.push(d.actual);
-      if (d.lower !== undefined) vals.push(d.lower);
-      if (d.upper !== undefined) vals.push(d.upper);
-      if (d.baseline !== undefined) vals.push(d.baseline);
+      if (d.actual !== undefined && d.actual !== null) vals.push(d.actual);
+      if (d.lower !== undefined && d.lower !== null) vals.push(d.lower);
+      if (d.upper !== undefined && d.upper !== null) vals.push(d.upper);
+      if (d.baseline !== undefined && d.baseline !== null) vals.push(d.baseline);
     });
+    if (vals.length === 0) {
+      return {
+        minVal: 0,
+        maxVal: 100,
+        actualPath: "",
+        medianPath: "",
+        baselinePath: "",
+        bandPath: "",
+        coords: [],
+      };
+    }
     const min = Math.floor((Math.min(...vals) - 100) / 100) * 100;
     const max = Math.ceil((Math.max(...vals) + 100) / 100) * 100;
     const w = 720;
@@ -91,6 +102,14 @@ export function FanChart({
   }, [data]);
 
   const active = coords[activeIndex] ?? coords[coords.length - 1];
+
+  if (coords.length === 0) {
+    return (
+      <div className="flex h-[220px] w-full items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm text-[var(--muted)]">
+        No price series available
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">

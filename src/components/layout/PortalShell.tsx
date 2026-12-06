@@ -125,9 +125,18 @@ export function PortalShell({
   const roleLabel =
     role === "farmer" ? "Farmer Account" : role === "trader" ? "Trading Desk" : "Ops Admin";
 
+  const hideSampleRibbon =
+    pathname === "/farmer" ||
+    pathname === "/farmer/forecast" ||
+    pathname === "/farmer/bhav-check" ||
+    pathname === "/farmer/explorer" ||
+    pathname === "/farmer/compare" ||
+    pathname.startsWith("/farmer/mandi/") ||
+    pathname.startsWith("/farmer/why/");
+
   return (
     <div className="flex min-h-[100dvh] flex-col">
-      <SampleRibbon />
+      {!hideSampleRibbon && <SampleRibbon />}
 
       {/* Top Full-Width Frosted Navbar (Nexora-style) */}
       <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--glass)] backdrop-blur-2xl">

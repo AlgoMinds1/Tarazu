@@ -56,6 +56,7 @@ export function BhavCheckWidget({
   const [offerText, setOfferText] = useState<string>("1950");
   const [typedSentence, setTypedSentence] = useState<string>("");
   const [salePoint, setSalePoint] = useState<"farm" | "mandi">("farm");
+  const [quality, setQuality] = useState<"good" | "average" | "poor">("average");
   const [editing, setEditing] = useState<boolean>(false);
   const [transcript, setTranscript] = useState<string>("");
   const [result, setResult] = useState<BhavCheckResponse | null>(null);
@@ -144,7 +145,7 @@ export function BhavCheckWidget({
 
   const runCheck = async () => {
     const finalQty = Math.max(1, Number(quantityText) || quantityQ || 1);
-    const finalOffer = Math.max(100, Number(offerText) || offerRs || 100);
+    const finalOffer = Math.max(1, Number(offerText) || offerRs || 1);
     setQuantityQ(finalQty);
     setOfferRs(finalOffer);
     setQuantityText(String(finalQty));
@@ -161,6 +162,7 @@ export function BhavCheckWidget({
         offer_inr_per_q: finalOffer,
         sale_point: salePoint,
         lang,
+        quality,
       });
       setResult(res);
       setState("result");
@@ -414,6 +416,23 @@ export function BhavCheckWidget({
                   </button>
                 ))}
               </div>
+              <div className="mt-2 flex gap-1">
+                {(["good", "average", "poor"] as const).map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => setQuality(q)}
+                    className={cn(
+                      "flex-1 rounded-md px-1.5 py-1 text-[11px] capitalize",
+                      quality === q
+                        ? "border border-[var(--lime)] text-[var(--lime)]"
+                        : "border border-[var(--line)] text-[var(--muted)]"
+                    )}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -450,8 +469,19 @@ export function BhavCheckWidget({
       {/* State 5 & 6: Result & Actions */}
       {state === "result" && result && (
         <div className="space-y-4">
-          {(() => {
-            const meta = VERDICT_META[result.verdict];
+          {result.needs_confirmation ? (
+            <div className="rounded-2xl border border-[color-mix(in_srgb,var(--amber)_45%,transparent)] bg-[color-mix(in_srgb,var(--amber)_10%,var(--bg))] p-4 sm:p-5">
+              <Badge tone="amber">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                Confirm offer
+              </Badge>
+              <p className="mt-2 text-sm text-[var(--text)]">
+                {result.confirmation_message ?? "Offer looks outside plausible range. Please double check."}
+              </p>
+            </div>
+          ) : (() => {
+            const vCode: VerdictCode = result.verdict ?? "grey";
+            const meta = VERDICT_META[vCode];
             const VerdictIcon = meta.icon;
             return (
               <div
@@ -470,10 +500,11 @@ export function BhavCheckWidget({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge tone={meta.tone}>
                     <VerdictIcon className="h-3.5 w-3.5" />
-                    {result.verdict_label}
+                    {result.verdict_label ?? "Cannot judge reliably"}
                   </Badge>
                   <span className="text-[11px] text-[var(--muted)]">
-                    {result.reliability} · {result.data_freshness}
+                    {result.model_label ? `${result.model_label} · ` : ""}
+                    {result.reliability ?? "—"} · {result.data_freshness ?? "—"}
                   </span>
                 </div>
 
@@ -481,18 +512,24 @@ export function BhavCheckWidget({
                   <div>
                     <p className="text-xs text-[var(--muted)]">Buyer offer vs Fair take-home</p>
                     <p className="text-fluid-num font-mono-num font-bold text-[var(--text)]">
-                      {result.gap_inr_q >= 0
-                        ? `+${formatINR(result.gap_inr_q)}`
-                        : formatINR(result.gap_inr_q)}
-                      <span className="text-sm font-normal text-[var(--muted)]">
-                        {t.common.perQuintal}
-                      </span>
+                      {result.gap_inr_q != null ? (
+                        <>
+                          {result.gap_inr_q >= 0
+                            ? `+${formatINR(result.gap_inr_q)}`
+                            : formatINR(result.gap_inr_q)}
+                          <span className="text-sm font-normal text-[var(--muted)]">
+                            {t.common.perQuintal}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xl text-[var(--muted)]">Not available</span>
+                      )}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-[var(--muted)]">Total lot ({quantityQ}q)</p>
                     <p className="font-mono-num text-base font-semibold text-[var(--text)]">
-                      {formatINR(result.gap_total_inr)}
+                      {result.gap_total_inr != null ? formatINR(result.gap_total_inr) : "—"}
                     </p>
                   </div>
                 </div>
@@ -504,20 +541,28 @@ export function BhavCheckWidget({
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.fairTakeHome}</span>
               <p className="mt-1 font-mono-num text-lg font-bold text-[var(--lime)]">
-                {formatINR(result.fair_take_home_inr_q)}
-                <span className="text-xs font-normal text-[var(--muted)]">/q</span>
+                {result.fair_take_home_inr_q != null ? (
+                  <>
+                    {formatINR(result.fair_take_home_inr_q)}
+                    <span className="text-xs font-normal text-[var(--muted)]">/q</span>
+                  </>
+                ) : (
+                  "—"
+                )}
               </p>
             </div>
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.waitAdvice}</span>
               <p className="mt-1 text-sm font-semibold text-[var(--text)]">
-                {result.wait_advice}
+                {result.wait_advice ?? "—"}
               </p>
             </div>
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <span className="text-[11px] text-[var(--muted)]">{t.bhavCheck.bestMandi}</span>
               <p className="mt-1 text-sm font-semibold text-[var(--text)]">
-                {result.best_mandi_name} ({result.best_mandi_distance_km} km)
+                {result.best_mandi_name
+                  ? `${result.best_mandi_name} (${result.best_mandi_distance_km} km)`
+                  : "—"}
               </p>
             </div>
           </div>
@@ -546,7 +591,7 @@ export function BhavCheckWidget({
                 if (navigator.share) {
                   navigator.share({
                     title: "Tarazu Bhav Check",
-                    text: `${cropInfo.name.en}: Offer ${formatINR(offerRs)}/q vs Fair ${formatINR(result.fair_take_home_inr_q)}/q (${result.verdict_label})`,
+                    text: `${cropInfo.name.en}: Offer ${formatINR(offerRs)}/q vs Fair ${result.fair_take_home_inr_q != null ? formatINR(result.fair_take_home_inr_q) : "—"}/q (${result.verdict_label ?? ""})`,
                   });
                 }
               }}

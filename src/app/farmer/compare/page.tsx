@@ -1,18 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Badge, Card } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { useApp } from "@/context/AppContext";
+import { fetchMandis } from "@/lib/api-client";
 import { MANDIS, MandiInfo } from "@/mock/mandis";
 import { formatINR, formatIndianNumber } from "@/lib/utils";
 
 export default function CompareMandisPage() {
   const { selectedCrop } = useApp();
+  const [mandis, setMandis] = useState<MandiInfo[]>(MANDIS);
   const [selectedIds, setSelectedIds] = useState<string[]>(["lasalgaon", "pimpalgaon", "pune", "solapur"]);
   const [drawerMandi, setDrawerMandi] = useState<MandiInfo | null>(null);
+
+  useEffect(() => {
+    fetchMandis({ crop: selectedCrop, limit: 20 })
+      .then((res) => {
+        if (res.data.items.length > 0) setMandis(res.data.items);
+      })
+      .catch(() => {});
+  }, [selectedCrop]);
 
   const toggleMandi = (id: string) => {
     setSelectedIds((prev) =>
@@ -26,7 +36,7 @@ export default function CompareMandisPage() {
     );
   };
 
-  const items = MANDIS.filter((m) => selectedIds.includes(m.id));
+  const items = mandis.filter((m) => selectedIds.includes(m.id));
 
   return (
     <div className="space-y-6">
@@ -41,7 +51,7 @@ export default function CompareMandisPage() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {MANDIS.map((m) => {
+        {mandis.map((m) => {
           const active = selectedIds.includes(m.id);
           return (
             <button
@@ -62,35 +72,52 @@ export default function CompareMandisPage() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {items.map((m) => {
+          const isElig = m.eligible !== false && m.latestModalPrice?.[selectedCrop] != null;
+          const modal = m.latestModalPrice?.[selectedCrop] ?? null;
+          const pred = m.predicted7dMedian?.[selectedCrop] ?? null;
+          const arr = m.arrivalsTodayQ?.[selectedCrop] ?? null;
+          const refPrice = pred ?? modal;
           const takeHome =
-            m.predicted7dMedian[selectedCrop] -
-            m.transportPerQ -
-            Math.round((m.predicted7dMedian[selectedCrop] * m.commissionPct) / 100) -
-            m.handlingPerQ;
+            isElig && refPrice !== null
+              ? refPrice -
+                m.transportPerQ -
+                Math.round((refPrice * m.commissionPct) / 100) -
+                m.handlingPerQ
+              : null;
           return (
             <Card key={m.id} interactive onClick={() => setDrawerMandi(m)}>
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-lg font-semibold">{m.name}</h2>
-                <Badge tone={m.reliability === "High" ? "lime" : "amber"}>{m.reliability}</Badge>
+                <Badge tone={!isElig ? "muted" : m.reliability === "High" ? "lime" : "amber"}>
+                  {!isElig ? "Not enough data" : m.reliability ?? "Live"}
+                </Badge>
               </div>
               <p className="text-xs text-[var(--muted)]">{m.district} · {m.distanceKm} km</p>
 
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--line)] pt-3 text-xs">
                 <div>
                   <span className="text-[var(--muted)]">Latest Modal</span>
-                  <p className="font-mono-num text-base font-semibold">{formatINR(m.latestModalPrice[selectedCrop])}/q</p>
+                  <p className="font-mono-num text-base font-semibold">
+                    {isElig && modal !== null ? `${formatINR(modal)}/q` : "Not enough data"}
+                  </p>
                 </div>
                 <div>
                   <span className="text-[var(--muted)]">7d Predicted</span>
-                  <p className="font-mono-num text-base font-semibold text-[var(--lime)]">{formatINR(m.predicted7dMedian[selectedCrop])}/q</p>
+                  <p className="font-mono-num text-base font-semibold text-[var(--lime)]">
+                    {isElig && pred !== null ? `${formatINR(pred)}/q` : "—"}
+                  </p>
                 </div>
                 <div>
                   <span className="text-[var(--muted)]">Arrivals</span>
-                  <p className="font-mono-num font-medium">{formatIndianNumber(m.arrivalsTodayQ[selectedCrop])} q</p>
+                  <p className="font-mono-num font-medium">
+                    {isElig && arr !== null ? `${formatIndianNumber(arr)} q` : "—"}
+                  </p>
                 </div>
                 <div>
                   <span className="text-[var(--muted)]">Est. Take-Home</span>
-                  <p className="font-mono-num font-bold text-[var(--lime)]">{formatINR(takeHome)}/q</p>
+                  <p className="font-mono-num font-bold text-[var(--lime)]">
+                    {takeHome !== null ? `${formatINR(takeHome)}/q` : "—"}
+                  </p>
                 </div>
               </div>
             </Card>
@@ -114,12 +141,12 @@ export default function CompareMandisPage() {
         {drawerMandi && (
           <div className="space-y-3 text-sm">
             <p className="text-[var(--muted)]">
-              Pressure status: <strong className="text-[var(--text)]">{drawerMandi.pressureLabel}</strong>
+              Pressure status: <strong className="text-[var(--text)]">{drawerMandi.pressureLabel ?? "Live Actuals"}</strong>
             </p>
             <p className="text-[var(--muted)]">
-              Demand Pressure Index (DPI): <strong className="font-mono-num text-[var(--teal)]">{drawerMandi.dpi[selectedCrop]}</strong>
+              Demand Pressure Index (DPI): <strong className="font-mono-num text-[var(--teal)]">{drawerMandi.dpi?.[selectedCrop] ?? "—"}</strong>
             </p>
-            <p className="text-xs text-[var(--muted)]">Data reported: {drawerMandi.dataFreshness}</p>
+            <p className="text-xs text-[var(--muted)]">Data reported: {drawerMandi.dataFreshness ?? "—"}</p>
           </div>
         )}
       </Drawer>

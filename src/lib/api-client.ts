@@ -33,8 +33,9 @@ async function fetchWithOfflineCache<T>(url: string, cacheKey: string): Promise<
   }
 }
 
-export async function fetchMandis(params: { q?: string; page?: number; limit?: number } = {}) {
+export async function fetchMandis(params: { crop?: string; q?: string; page?: number; limit?: number } = {}) {
   const qs = new URLSearchParams();
+  if (params.crop) qs.set("crop", params.crop);
   if (params.q) qs.set("q", params.q);
   if (params.page) qs.set("page", String(params.page));
   if (params.limit) qs.set("limit", String(params.limit));
