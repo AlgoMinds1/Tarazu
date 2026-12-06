@@ -29,7 +29,7 @@ export default function GlutRadarPage() {
         </Link>
         <h1 className="mt-1 font-display text-2xl font-bold">Glut Radar</h1>
         <p className="text-xs text-[var(--muted)]">
-          Arrival anomaly detection across nearby Maharashtra mandis. Red nodes indicate +2σ supply gluts.
+          See which nearby Maharashtra mandis are overcrowded today. Red dots mean heavy supply where prices may dip.
         </p>
       </div>
 
@@ -39,10 +39,12 @@ export default function GlutRadarPage() {
           <div className="mb-3 flex items-center justify-between">
             <span className="inline-flex items-center gap-2 text-sm font-semibold">
               <Radar className="h-4 w-4 text-[var(--lime)]"/>
-              Maharashtra Mandi Arrival Pulse
+              Nearby Mandi Supply Map
             </span>
             <Badge tone={glutCount > 0 ? "coral" : "lime"}>
-              {glutCount} Glut {glutCount === 1 ? "Cluster" : "Clusters"}
+              {glutCount > 0
+            ? `${glutCount} Overcrowded ${glutCount === 1 ? "Mandi" : "Mandis"}`
+            : "Normal Supply"}
             </Badge>
           </div>
           <MandiPulseMap mandis={MANDIS} selectedCrop={selectedCrop} onSelectMandi={setDrawerMandi}/>
@@ -53,20 +55,21 @@ export default function GlutRadarPage() {
           {MANDIS.map((m) => {
             const z = m.arrivalsAnomalyZ[selectedCrop];
             const tone = z >= 1.8 ? "coral" : z <= -0.3 ? "lime" : "muted";
+            const statusText = z >= 1.8 ? "Heavy Supply" : z <= -0.3 ? "Low Supply" : "Normal";
             return (<Card key={m.id} interactive onClick={() => setDrawerMandi(m)}>
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-sm font-semibold">{m.name}</h2>
-                  <Badge tone={tone}>{z > 0 ? `+${z}` : z}σ</Badge>
+                  <Badge tone={tone}>{statusText}</Badge>
                 </div>
                 <p className="mt-1 text-xs text-[var(--muted)]">
-                  {formatIndianNumber(m.arrivalsTodayQ[selectedCrop])} q today · {m.pressureLabel}
+                  {formatIndianNumber(m.arrivalsTodayQ[selectedCrop])} q arrived today · {m.pressureLabel}
                 </p>
               </Card>);
         })}
         </div>
       </div>
 
-      <Drawer open={Boolean(drawerMandi)} onClose={() => setDrawerMandi(null)} title={drawerMandi?.name ?? ""} subtitle="Arrival anomaly & neighbour spillover" footer={drawerMandi && (<Link href={`/farmer/mandi/${drawerMandi.id}`} className="btn-primary w-full text-xs">
+      <Drawer open={Boolean(drawerMandi)} onClose={() => setDrawerMandi(null)} title={drawerMandi?.name ?? ""} subtitle="Today's mandi supply & selling tip" footer={drawerMandi && (<Link href={`/farmer/mandi/${drawerMandi.id}`} className="btn-primary w-full text-xs">
               Open Mandi Detail
             </Link>)}>
         {drawerMandi && (<div className="space-y-3 text-sm">
@@ -75,10 +78,9 @@ export default function GlutRadarPage() {
               <strong className="font-mono-num">{formatIndianNumber(drawerMandi.arrivalsTodayQ[selectedCrop])} q</strong>
             </p>
             <p className="text-xs text-[var(--muted)]">
-              Seasonal z-score: {drawerMandi.arrivalsAnomalyZ[selectedCrop]}σ.{" "}
               {drawerMandi.arrivalsAnomalyZ[selectedCrop] >= 1.8
-                ? "Heavy arrivals detected — avoid selling immediately unless storage is unavailable."
-                : "Arrivals are normal or below seasonal average."}
+                ? "Too much stock has arrived today — prices may drop, so wait to sell if you have storage."
+                : "Arrivals are normal or light today — steady conditions to sell."}
             </p>
           </div>)}
       </Drawer>

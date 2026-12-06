@@ -71,7 +71,7 @@ export default function MandiPulseMap({ mandis, selectedCrop, onSelectMandi }) {
             const z = m.arrivalsAnomalyZ?.[selectedCrop] ?? 0;
             const isGlut = z >= 1.8;
             const color = getMarkerColor(z);
-            const zLabel = z > 0 ? `+${z}` : `${z}`;
+            const statusLabel = z >= 1.8 ? "Heavy Supply" : z <= -0.3 ? "Low Supply" : "Normal";
 
             // Outer halo
             L.circleMarker([m.lat, m.lng], {
@@ -92,7 +92,7 @@ export default function MandiPulseMap({ mandis, selectedCrop, onSelectMandi }) {
                 fillOpacity: 0.95,
             }).addTo(group);
 
-            marker.bindTooltip(`${m.name} (${zLabel}σ)`, {
+            marker.bindTooltip(`${m.name} · ${statusLabel}`, {
                 permanent: true,
                 direction: "right",
                 offset: [10, 0],
