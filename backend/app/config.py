@@ -6,6 +6,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/mandimind"
     api_title: str = "MandiMind API"
     api_version: str = "0.1.0"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    cors_origin_regex: str = r"https://.*\.vercel\.app"
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -14,9 +16,15 @@ class Settings(BaseSettings):
     )
 
     @property
+    def cors_origins_list(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
     def sync_database_url(self) -> str:
         url = self.database_url.strip()
-        if url.startswith("postgresql://"):
+        if url.startswith("postgres://"):
+            url = url.replace("postgres://", "postgresql+psycopg2://", 1)
+        elif url.startswith("postgresql://"):
             url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
         elif url.startswith("postgresql+psycopg://"):
             url = url.replace("postgresql+psycopg://", "postgresql+psycopg2://", 1)
